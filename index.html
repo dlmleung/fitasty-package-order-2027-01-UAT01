@@ -2813,18 +2813,20 @@ function doPost(e) {
         }
       }
 
-      // Render submitted history list
       const histEl = document.getElementById(`submitted-history-list`);
       if (histEl) {
-        if (appState.submittedOrders.length === 0) {
+        if (!Array.isArray(appState.submittedOrders) || appState.submittedOrders.length === 0) {
+          histEl.innerHTML = `<p class="empty-summary">尚無已提交訂單。 / No submitted orders yet.</p>`;
+        } else {
           histEl.innerHTML = appState.submittedOrders.map(function(item) {
             const detailLine = item.mealSummary
               ? `<div style="color:var(--on-surface-variant); margin-top:2px;">餐款：${item.mealSummary}${item.addonsText ? ` · 加購：${item.addonsText}` : ``}</div>`
               : ``;
+            const dateText = Array.isArray(item.deliveryDates) ? item.deliveryDates.join(`、`) : (item.deliveryDates || ``);
             return `
               <div style="padding:var(--space-xs) 0; border-bottom:var(--border-soft); font-size:var(--label-size);">
                 <div style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">${item.ref} · ${item.weekLabel}</div>
-                <div style="color:var(--on-surface-variant);">${(item.deliveryDates || []).join(`、`)} · 共 ${item.mealCount} 盒</div>
+                <div style="color:var(--on-surface-variant);">${dateText} · 共 ${item.mealCount} 盒</div>
                 ${detailLine}
               </div>
             `;
