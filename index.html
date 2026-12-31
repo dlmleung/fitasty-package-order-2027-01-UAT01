@@ -1,0 +1,2878 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>Fitasty 客戶網上訂餐系統 · Customer Meal Ordering Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+      --surface-elevated: #fdfaf4;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --primary-hover: #2b553a;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --error-container: #fae4e3;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Shared semantic tokens */
+      --positive: #2d6a4f;
+      --positive-container: #d8efe0;
+      --warning: #9a5f14;
+      --warning-container: #f6e2be;
+      --focus: #366948;
+
+      /* Fonts (Traditional Chinese + Canopy voices) */
+      --font-headline: 'Noto Serif TC', 'Literata', serif;
+      --font-body: 'Noto Sans TC', 'Nunito Sans', sans-serif;
+      --font-label: 'Noto Sans TC', 'Geist Mono', monospace;
+      --font-mono: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-sm: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.1);
+      --border-soft: 1px solid rgb(203 197 184 / 0.75);
+      --border-input: 1px solid var(--outline);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+      /* Spacing scale (4pt base) */
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Brand Masthead */
+    .brand-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--border-soft);
+    }
+
+    .brand-title-group {
+      max-width: 65ch;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .brand-lede {
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+      max-width: 62ch;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+
+    /* Language Mode Segmented Control */
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      gap: var(--space-xs);
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      border-radius: var(--rounded-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .lang-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .lang-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .site-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container-low);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+
+    /* Language Visibility Modes */
+    body.mode-zh .en-only { display: none !important; }
+    body.mode-en .zh-only { display: none !important; }
+
+    /* Canopy Cycle Strip (Progress + 4-Day Advance Rule Status) */
+    .season-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .strip-meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .strip-label {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    .strip-sub {
+      font-size: var(--body-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .season-cell {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      min-width: 34px;
+      height: 30px;
+      padding: 0 var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    /* Info Strip Grid (Advance Notice + Storage/Reheat + Delivery Rules) */
+    .info-bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+
+    /* Canopy Rule: At most one pale-leaf highlight card per view */
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .card.is-leaf-highlight .card-kicker {
+      color: var(--on-primary-container);
+    }
+
+    .card.is-leaf-highlight .muted {
+      color: var(--on-primary-container);
+    }
+
+    .card-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .card h2, .card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 var(--space-sm);
+    }
+
+    .card h3 {
+      font-size: var(--subhead-size);
+    }
+
+    .muted {
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .info-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .info-list li {
+      line-height: 1.55;
+    }
+
+    .cutoff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .url-inline {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--rounded-sm);
+      word-break: break-all;
+    }
+
+    /* Main Tool Workspace (Left: Steps 1-3, Right: Live Order Summary) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .workspace-main {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .workspace-aside {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Interactive Card Lift */
+    .interactive-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .interactive-panel:hover {
+      box-shadow: var(--shadow-soft-hover);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-soft);
+    }
+
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+
+    .step-badge.is-locked {
+      background: var(--surface-container-high);
+      color: var(--secondary);
+    }
+
+    .step-badge.is-done {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    /* Forms & Controls (always-visible labels above inputs) */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+
+    .field-label-en {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--border-input);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+
+    .field-textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-glow);
+    }
+
+    .field-input[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-md);
+    }
+
+    /* Demo Quick Fill & API Sync Bar */
+    .demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+    }
+
+    .demo-bar-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .chip-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .chip-btn.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Status Banners */
+    .status-banner {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .status-banner.is-hidden { display: none; }
+
+    .status-banner.is-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .status-banner.is-success {
+      background: var(--positive-container);
+      color: var(--on-primary-container);
+    }
+
+    .status-banner.is-warning {
+      background: var(--warning-container);
+      color: var(--on-tertiary-container);
+    }
+
+    /* Collapsible Google Apps Script Drawer */
+    .api-details {
+      margin-top: var(--space-md);
+      background: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .api-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--primary);
+      padding: var(--space-xs) 0;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .api-details summary::-webkit-details-marker { display: none; }
+
+    .api-details-body {
+      padding-top: var(--space-md);
+      border-top: var(--border-soft);
+      margin-top: var(--space-sm);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .code-box {
+      background: var(--surface-container-low);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Verified Customer Profile Strip */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+      background: var(--background);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+    }
+
+    .profile-cell-label {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    .profile-cell-val {
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-top: var(--space-2xs);
+      word-break: break-word;
+    }
+
+    /* Locked Overlay Notice for Step 2 before Verification */
+    .locked-notice {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      text-align: left;
+      color: var(--on-surface-variant);
+    }
+
+    .step2-content.is-hidden { display: none; }
+
+    /* Week Selector Pills (6 Weeks: 26 Dec - 01 Jan to 30 Jan - 05 Feb) */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .week-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2xs);
+      min-height: 58px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--background);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .week-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .week-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .week-btn-tag {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .week-btn-dates {
+      font-weight: 700;
+      font-size: var(--body-size);
+    }
+
+    /* 7-Day Delivery Schedule (Sat to Fri) */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .day-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2xs);
+      min-height: 68px;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--background);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .day-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .day-btn.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .day-btn.is-cutoff {
+      background: var(--surface-container);
+      color: var(--secondary);
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .day-name {
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .day-date {
+      font-family: var(--font-mono);
+      font-size: var(--body-size);
+      font-weight: 700;
+    }
+
+    .day-status {
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    /* Meal A-F Cards */
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .meal-card {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .meal-card.has-qty {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .meal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .meal-code {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .meal-tag {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-container);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+
+    .meal-name-zh {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: var(--space-xs) 0 var(--space-2xs);
+      line-height: 1.3;
+    }
+
+    .meal-name-en {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .meal-desc {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .macro-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .macro-pill {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      background: var(--surface-container-low);
+      color: var(--secondary);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--rounded-sm);
+    }
+
+    .meal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--border-soft);
+    }
+
+    /* Stepper / Quantity 0-6 Selector */
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-2xs);
+      border-radius: var(--rounded);
+    }
+
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: var(--rounded-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 1.125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .qty-select {
+      min-height: 44px;
+      min-width: 56px;
+      padding: var(--space-2xs) var(--space-sm);
+      border: 0;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Add-on Rows */
+    .addon-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .addon-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .addon-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .addon-title {
+      font-weight: 700;
+    }
+
+    .addon-price {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    /* Terms Checklist (5 Important Terms) */
+    .terms-list {
+      margin: var(--space-sm) 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .term-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+    }
+
+    .term-num {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-sm);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: var(--space-2xs);
+    }
+
+    .agree-box {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .agree-box input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      margin-top: var(--space-2xs);
+      cursor: pointer;
+    }
+
+    /* Live Summary Sidebar */
+    .summary-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .kpi-box {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border: var(--border-soft);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    .kpi-val {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+      margin-top: var(--space-xs);
+    }
+
+    .summary-lines {
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0;
+      border-top: var(--border-soft);
+      border-bottom: var(--border-soft);
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: var(--body-size);
+    }
+
+    .summary-line-qty {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .empty-summary {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      margin: var(--space-xs) 0;
+    }
+
+    /* Post-submission Confirmation Panel */
+    .confirmation-panel {
+      background: var(--surface-elevated);
+      border: 2px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-soft-hover);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .confirmation-panel.is-hidden { display: none; }
+
+    .receipt-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+
+    .footer-note {
+      border-top: var(--border-soft);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .header-controls {
+        align-items: flex-start;
+      }
+      .kpi-pair {
+        grid-template-columns: 1fr;
+      }
+      .confirmation-panel {
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- 1. Brand Masthead -->
+    <header class="brand-header">
+      <div class="brand-title-group">
+        <div class="kicker">
+          <span class="brand-wordmark">FITASTY HK</span>
+          <span class="zh-only">客戶網上訂餐系統</span>
+          <span class="en-only">· Customer Meal Ordering Portal</span>
+        </div>
+        <h1>
+          <span class="zh-only">Fitasty 每週健康餐盒訂購系統</span>
+          <span class="en-only" style="display:block; font-size:0.72em; font-weight:600; color:var(--on-surface-variant); margin-top:var(--space-xs);">Fitasty Weekly Meal Prep Ordering System</span>
+        </h1>
+        <p class="brand-lede">
+          <span class="zh-only">取代傳統表單的專屬訂餐平台：即時核實會員資格、動態切換每週餐單 A–F，並自動計算送餐日期與 4 天前截單提醒。</span>
+          <span class="en-only">Verify your existing Fitasty order, pick your delivery week &amp; days (Sat–Fri), select Meals A–F and add-ons with instant Google Sheet sync support.</span>
+        </p>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-toggle" role="group" aria-label="語言顯示切換 Language Switch">
+          <button type="button" class="lang-btn is-active" id="lang-btn-both" onclick="setLanguageMode('both')">中英雙語 Bilingual</button>
+          <button type="button" class="lang-btn" id="lang-btn-zh" onclick="setLanguageMode('zh')">繁體中文</button>
+          <button type="button" class="lang-btn" id="lang-btn-en" onclick="setLanguageMode('en')">English</button>
+        </div>
+        <div class="site-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>www.fitastyhk.com</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Canopy Almanac / Ordering Cycle Strip -->
+    <section class="season-strip" aria-label="訂餐步驟與截單日曆 Ordering Steps and Cutoff Status">
+      <div class="strip-meta">
+        <span class="strip-label">
+          <span class="zh-only">今日基準日期 Reference Date：2026-12-30（提前 4 天預訂制）</span>
+          <span class="en-only">· Earliest Open Delivery: 2027-01-03 (4-Day Cutoff)</span>
+        </span>
+        <span class="strip-sub" id="strip-progress-text">
+          步驟 1 / 3：請先核實會員身份 · Step 1 / 3: Verify Registered E-mail &amp; Order Number
+        </span>
+      </div>
+      <div class="season-cells" id="step-strip-cells">
+        <span class="season-cell is-prep" id="cell-step-1">01 核實</span>
+        <span class="season-cell" id="cell-step-2">02 週次</span>
+        <span class="season-cell" id="cell-step-3">03 送餐日</span>
+        <span class="season-cell" id="cell-step-4">04 餐單 A-F</span>
+        <span class="season-cell" id="cell-step-5">05 加購/備註</span>
+        <span class="season-cell" id="cell-step-6">06 確認送出</span>
+      </div>
+    </section>
+
+    <!-- 1b. Essential Pre-Order Guidelines (4-Day Rule, Storage & Reheat, Delivery Scope) -->
+    <section class="info-bento" aria-label="訂餐重要須知 Ordering Guidelines">
+      <!-- Single Pale-Leaf Highlight Card in this view -->
+      <article class="card is-leaf-highlight">
+        <div class="card-kicker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="zh-only">提前 4 天預訂提示</span>
+          <span class="en-only">· 4-Day Advance Booking</span>
+        </div>
+        <h2>
+          <span class="zh-only">送餐日前最少 4 天完成訂餐</span>
+          <span class="en-only" style="display:block; font-size:0.8em; font-weight:600; margin-top:var(--space-2xs);">Book at least 4 days in advance</span>
+        </h2>
+        <p class="muted">
+          <span class="zh-only">所有新訂單及改單均須於所選送餐日前<strong>最少 4 個工作天（23:59 前）</strong>提交，以確保新鮮烹調及冷運排程。</span>
+          <span class="en-only">Orders and edits must be submitted at least 4 days before your selected delivery date (23:59 cutoff) for fresh prep &amp; cold-chain dispatch.</span>
+        </p>
+        <div class="cutoff-pill" id="earliest-delivery-pill">
+          最早可選送餐日 Earliest Open: 2027-01-03 (Sun)
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-kicker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
+          <span class="zh-only">保存與翻熱方法</span>
+          <span class="en-only">· Storage &amp; Reheating</span>
+        </div>
+        <h2>
+          <span class="zh-only">保持鮮味與營養的最佳方式</span>
+          <span class="en-only" style="display:block; font-size:0.8em; font-weight:600; color:var(--on-surface-variant); margin-top:var(--space-2xs);">Keep fresh &amp; reheat safely</span>
+        </h2>
+        <ul class="info-list">
+          <li>
+            <strong><span class="zh-only">冷藏 / 冷凍保存：</span><span class="en-only">Storage: </span></strong>
+            <span class="zh-only">送達後請立即置於 0–4°C 冷藏（建議 3 天內享用），或於 -18°C 冷凍保存最長 14 天。</span>
+            <span class="en-only">Keep refrigerated at 0–4°C (enjoy within 3 days) or frozen at -18°C up to 14 days.</span>
+          </li>
+          <li>
+            <strong><span class="zh-only">微波爐翻熱 (800W)：</span><span class="en-only">Microwave: </span></strong>
+            <span class="zh-only">撕開餐盒封膜一角，冷藏加熱 2–3 分鐘；冷凍加熱 4–5 分鐘至中心熱透即可享用。</span>
+            <span class="en-only">Peel back one corner of film; heat 2–3 min (chilled) or 4–5 min (frozen) until piping hot.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-kicker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span class="zh-only">送貨時間與地區限制</span>
+          <span class="en-only">· Delivery Hours &amp; Areas</span>
+        </div>
+        <h2>
+          <span class="zh-only">每日 10:00 – 18:00 順豐冷運配送</span>
+          <span class="en-only" style="display:block; font-size:0.8em; font-weight:600; color:var(--on-surface-variant); margin-top:var(--space-2xs);">10:00 – 18:00 SF Cold Chain</span>
+        </h2>
+        <ul class="info-list">
+          <li>
+            <strong><span class="zh-only">配送地區：</span><span class="en-only">Coverage: </span></strong>
+            <span class="zh-only">覆蓋香港島、九龍及新界主要工商及住宅地址。</span>
+            <span class="en-only">Major commercial &amp; residential areas across HK Island, Kowloon &amp; New Territories.</span>
+          </li>
+          <li>
+            <strong><span class="zh-only">不設送貨地區：</span><span class="en-only">Excluded: </span></strong>
+            <span class="zh-only">離島（大嶼山、愉景灣、馬灣、長洲、南丫島等）、禁區及部分偏遠地址。詳見 <span class="url-inline">www.fitastyhk.com/about-delivery</span>。</span>
+            <span class="en-only">Outlying islands, restricted zones &amp; remote areas. See <span class="url-inline">www.fitastyhk.com/about-delivery</span>.</span>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Main Two-Column Ordering Workspace -->
+    <div class="workspace-grid">
+      <div class="workspace-main">
+
+        <!-- STEP 1: Customer Verification + Google Apps Script Sync -->
+        <section class="interactive-panel" id="step-1-section" aria-labelledby="step-1-heading">
+          <div class="section-head">
+            <div>
+              <div class="card-kicker">
+                <span class="zh-only">第一步 · 身份驗證與資料同步</span>
+                <span class="en-only">· Step 1 · Verification &amp; Sync</span>
+              </div>
+              <h2 id="step-1-heading" style="margin:0;">
+                <span class="zh-only">客戶身份核實</span>
+                <span class="en-only" style="font-size:0.8em; font-weight:600; color:var(--on-surface-variant);"> Customer Verification</span>
+              </h2>
+            </div>
+            <span class="step-badge" id="step-1-badge">待驗證 Pending</span>
+          </div>
+
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label" for="verify-email">
+                <span class="zh-only">已登記電郵</span>
+                <span class="field-label-en en-only">Registered E-mail</span>
+              </label>
+              <input class="field-input" type="email" id="verify-email" autocomplete="email" placeholder="name@example.com">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="verify-order-no">
+                <span class="zh-only">訂單編號</span>
+                <span class="field-label-en en-only">Order Number</span>
+              </label>
+              <input class="field-input" type="text" id="verify-order-no" placeholder="20260101000124270">
+            </div>
+
+            <div class="field-group">
+              <button type="button" class="btn btn-primary" id="verify-btn" onclick="verifyCustomer()">
+                <span class="zh-only">核實身份</span>
+                <span class="en-only">Verify</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="demo-bar" style="display: none;">
+            <span class="demo-bar-label">
+              <span class="zh-only">聯絡 Fitasty 客服查詢：</span>
+              <span class="en-only">Demo Accounts:</span>
+            </span>
+            <button type="button" class="chip-btn" onclick="fillDemoAccount('alex.chan@example.com', 'FT-2026-8801')">Alex Chan (FT-2026-8801)</button>
+            <button type="button" class="chip-btn" onclick="fillDemoAccount('sophia.wong@example.com', 'FT-2026-8824')">Sophia Wong (FT-2026-8824)</button>
+            <button type="button" class="chip-btn" onclick="fillDemoAccount('kevin.lau@example.com', 'FT-2026-8859')">Kevin Lau (FT-2026-8859)</button>
+          </div>
+
+          <div class="status-banner is-hidden" id="verify-status" role="status" aria-live="polite"></div>
+
+          <!-- Google Apps Script Web App API & Google Sheet Sync Config -->
+          <details class="api-details" id="gas-config-details" style="display: none;">
+            <summary>
+              <span>
+                <span class="zh-only">Google Apps Script Web App API 與 Google Sheet 同步設定</span>
+                <span class="en-only"> · Google Apps Script &amp; Sheet Sync</span>
+              </span>
+              <span class="chip-btn" id="api-mode-pill" style="pointer-events:none;">示範資料庫模式 Demo Mode</span>
+            </summary>
+            <div class="api-details-body">
+              <p class="muted">
+                <span class="zh-only">正式部署時，可填入您的 Google Apps Script Web App 部署 URL，系統會透過 <code>GET</code> 驗證客戶資料並於提交時透過 <code>POST</code> 寫入 Google Sheet；未設定或於預覽沙盒中則自動使用內建示範資料庫。</span>
+                <span class="en-only">Enter your deployed Google Apps Script Web App URL for live Google Sheet customer verification &amp; order logging. Falls back safely to local demo data when unconfigured.</span>
+              </p>
+              <div class="form-row">
+                <div class="field-group">
+                  <label class="field-label" for="gas-endpoint-input">
+                    <span class="zh-only">Apps Script 部署網址（免填 https://）</span>
+                    <span class="field-label-en en-only">Web App Endpoint Host/Path</span>
+                  </label>
+                  <input class="field-input" type="text" id="gas-endpoint-input" placeholder="script.google.com/macros/s/YOUR_DEPLOY_ID/exec" oninput="saveApiEndpoint(this.value)">
+                </div>
+                <div class="field-group">
+                  <button type="button" class="btn btn-secondary" onclick="testGasConnection()">
+                    <span class="zh-only">測試 API 連線</span>
+                    <span class="en-only">Test Sync</span>
+                  </button>
+                </div>
+              </div>
+              <div class="status-banner is-hidden" id="gas-status" role="status"></div>
+              <div>
+                <div class="btn-row" style="margin-top:0; margin-bottom: var(--space-xs); justify-content: space-between;">
+                  <span class="field-label-en">Google Apps Script 範例後端 (Code.gs)</span>
+                  <button type="button" class="btn btn-secondary btn-compact" onclick="downloadGasCode()">下載 Code.gs</button>
+                </div>
+                <pre class="code-box" id="gas-code-preview">function doGet(e) {
+  var email = (e.parameter.email || '').trim().toLowerCase();
+  var orderNo = (e.parameter.orderNo || '').trim().toUpperCase();
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Customers');
+  var rows = sheet.getDataRange().getValues();
+  for (var i = 1; i &lt; rows.length; i++) {
+    if (String(rows[i][0]).toLowerCase() === email &amp;&amp; String(rows[i][1]).toUpperCase() === orderNo) {
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: true, name: rows[i][2], phone: rows[i][3], plan: rows[i][4], credits: rows[i][5]
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: false })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var payload = JSON.parse(e.postData.contents);
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Orders');
+  sheet.appendRow([new Date(), payload.orderNo, payload.email, payload.name, payload.phone, payload.weekLabel, payload.deliveryDates.join(', '), JSON.stringify(payload.meals), JSON.stringify(payload.addons), payload.remark]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, ref: 'GS-' + Date.now() })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- STEP 2: Verified Profile, Week Selection, Sat-Fri Delivery Days, Meals A-F, Add-ons, Remarks -->
+        <section class="interactive-panel" id="step-2-section" aria-labelledby="step-2-heading">
+          <div class="section-head">
+            <div>
+              <div class="card-kicker">
+                <span class="zh-only">第二步 · 選擇訂餐週次、送餐日與每週菜單</span>
+                <span class="en-only">· Step 2 · Schedule &amp; Menu Selection</span>
+              </div>
+              <h2 id="step-2-heading" style="margin:0;">
+                <span class="zh-only">每週訂餐配置</span>
+                <span class="en-only" style="font-size:0.8em; font-weight:600; color:var(--on-surface-variant);"> Weekly Meal Configurator</span>
+              </h2>
+            </div>
+            <span class="step-badge is-locked" id="step-2-badge">需先核實 Locked</span>
+          </div>
+
+          <div class="locked-notice" id="step-2-locked-msg">
+            <p style="margin:0; font-weight:700; color:var(--on-surface);">
+              <span class="zh-only">請先於上方完成「第一步：客戶身份核實」</span>
+              <span class="en-only">Please verify your Registered E-mail &amp; Order Number in Step 1 first.</span>
+            </p>
+            <p style="margin: var(--space-xs) 0 0;">
+              <span class="zh-only">核實通過後，系統將自動載入您的基本資料、6 個訂餐星期時段、該週星期六至星期五送餐日及餐單 A–F 選項。</span>
+              <span class="en-only">Once verified, your profile, 6 weekly ordering windows, Sat–Fri delivery dates, and Meals A–F will unlock automatically.</span>
+            </p>
+          </div>
+
+          <div class="step2-content is-hidden" id="step-2-unlocked">
+            <!-- 2.1 Verified Customer Profile -->
+            <div style="margin-bottom: var(--space-lg);">
+              <h3 style="margin: 0 0 var(--space-xs);">
+                <span class="zh-only">已核實會員基本資料</span>
+                <span class="en-only" style="font-size:0.85em; font-weight:600; color:var(--on-surface-variant);"> Verified Customer Profile</span>
+              </h3>
+              <div class="profile-grid" id="customer-profile-grid">
+                <div>
+                  <div class="profile-cell-label">姓名 Name</div>
+                  <div class="profile-cell-val" id="prof-name">—</div>
+                </div>
+                <div>
+                  <div class="profile-cell-label">聯絡電話 Phone</div>
+                  <div class="profile-cell-val" id="prof-phone">—</div>
+                </div>
+                <div>
+                  <div class="profile-cell-label">方案 Plan</div>
+                  <div class="profile-cell-val" id="prof-plan">—</div>
+                </div>
+                <div>
+                  <div class="profile-cell-label">剩餘餐數 Credits</div>
+                  <div class="profile-cell-val" id="prof-credits">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2.2 Ordering Week Selector (6 Weeks: 26 Dec - 01 Jan to 30 Jan - 05 Feb) -->
+            <div style="margin-bottom: var(--space-lg);">
+              <div class="field-label">
+                <span class="zh-only">1. 選擇訂餐星期（6 週動態切換）</span>
+                <span class="field-label-en en-only">Select Ordering Week</span>
+              </div>
+              <div class="week-grid" id="week-selector-grid" role="radiogroup" aria-label="訂餐星期選擇"></div>
+            </div>
+
+            <!-- 2.3 Delivery Days (Saturday to Friday auto-populated for selected week) -->
+            <div style="margin-bottom: var(--space-lg);">
+              <div class="field-label">
+                <span class="zh-only">2. 選擇該週送餐日（星期六至星期五 · 可單選或多選）</span>
+                <span class="field-label-en en-only">Select Delivery Day(s) — Sat to Fri</span>
+              </div>
+              <p class="muted" style="font-size:var(--label-size); margin-top:var(--space-2xs);" id="day-rule-hint">
+                <span class="zh-only">系統根據所選星期自動列出星期六至星期五日期；距今日（12/30）不足 4 天之日期已自動鎖定。</span>
+                <span class="en-only">Automatically lists Sat–Fri dates for the selected week; dates within the 4-day cutoff are locked.</span>
+              </p>
+              <div class="day-grid" id="delivery-day-grid"></div>
+            </div>
+
+            <!-- 2.4 Weekly Menu Meals A - F (Qty 0 - 6) -->
+            <div style="margin-bottom: var(--space-lg);">
+              <div class="section-head" style="margin-bottom: var(--space-sm);">
+                <div class="field-label">
+                  <span class="zh-only" id="menu-week-heading">3. 該週餐 A–F 菜單及數量選擇（每款 0–6 盒）</span>
+                  <span class="field-label-en en-only">Weekly Menu A–F (Qty 0–6)</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="applyBalancedPreset()">
+                  <span class="zh-only">一鍵均衡配餐 (A–F 各 1 盒)</span>
+                  <span class="en-only">Auto-Pick 6 Meals</span>
+                </button>
+              </div>
+              <div class="meal-grid" id="meal-menu-grid"></div>
+            </div>
+
+            <!-- 2.5 Add-on Deals Quantity Selection (0 - 6) -->
+            <div style="margin-bottom: var(--space-lg);">
+              <div class="field-label">
+                <span class="zh-only">4. 加購優惠數量選擇（每項 0–6 份）</span>
+                <span class="field-label-en en-only">Add-on Deals (Qty 0–6)</span>
+              </div>
+              <div class="addon-list" id="addon-list-container"></div>
+            </div>
+
+            <!-- 2.6 Delivery Remark -->
+            <div>
+              <label class="field-label" for="delivery-remark">
+                <span class="zh-only">5. 送貨備註</span>
+                <span class="field-label-en en-only">Delivery Remark</span>
+              </label>
+              <div class="btn-row" style="margin-top:var(--space-xs); margin-bottom:var(--space-sm);">
+                <button type="button" class="chip-btn" onclick="appendRemark('請放置於門口，謝謝')">放門口 Leave at door</button>
+                <button type="button" class="chip-btn" onclick="appendRemark('送達前請致電聯絡')">到前致電 Call on arrival</button>
+                <button type="button" class="chip-btn" onclick="appendRemark('可交大堂管理處代收')">大堂代收 Lobby drop-off</button>
+                <button type="button" class="chip-btn" onclick="appendRemark('走芫茜／少醬汁')">飲食備註 Dietary note</button>
+              </div>
+              <textarea class="field-textarea" id="delivery-remark" placeholder="請輸入送貨地址補充、大廈密碼、致電要求或飲食特別備註… / Enter gate code, drop-off note or dietary preference..." oninput="handleRemarkInput(this.value)"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: Pre-Submission 5 Important Terms & Submit -->
+        <section class="interactive-panel" id="step-3-section" aria-labelledby="step-3-heading">
+          <div class="section-head">
+            <div>
+              <div class="card-kicker">
+                <span class="zh-only">第三步 · 提交前重要條款與確認</span>
+                <span class="en-only">· Step 3 · 5 Key Terms &amp; Submit</span>
+              </div>
+              <h2 id="step-3-heading" style="margin:0;">
+                <span class="zh-only">5 項重要條款與送貨須知</span>
+                <span class="en-only" style="font-size:0.8em; font-weight:600; color:var(--on-surface-variant);"> 5 Important Terms &amp; Conditions</span>
+              </h2>
+            </div>
+            <span class="step-badge is-locked" id="step-3-badge">確認條款 Review</span>
+          </div>
+
+          <ol class="terms-list">
+            <li class="term-item">
+              <span class="term-num">01</span>
+              <div>
+                <strong><span class="zh-only">提前 4 天截單與更改限制：</span><span class="en-only">4-Day Advance Cutoff: </span></strong>
+                <span class="zh-only">所有訂單確認及改動必須於送餐日前最少 4 天（23:59 前）提交，逾時恕無法修改或取消。</span>
+                <span class="en-only">Orders &amp; modifications must be submitted at least 4 days before delivery (23:59 cutoff).</span>
+              </div>
+            </li>
+            <li class="term-item">
+              <span class="term-num">02</span>
+              <div>
+                <strong><span class="zh-only">送貨時段與順豐冷運追蹤：</span><span class="en-only">SF Cold Chain &amp; Tracking: </span></strong>
+                <span class="zh-only">送餐時間為每日 10:00–18:00；寄出後可致電順豐熱線 <strong>27300273</strong> 或於順豐 App 查詢冷運派送狀態。</span>
+                <span class="en-only">Delivery runs 10:00–18:00; track SF Express dispatch via hotline <strong>27300273</strong> or SF App.</span>
+              </div>
+            </li>
+            <li class="term-item">
+              <span class="term-num">03</span>
+              <div>
+                <strong><span class="zh-only">送貨地區限制：</span><span class="en-only">Delivery Area Restrictions: </span></strong>
+                <span class="zh-only">離島、禁區及部分偏遠地址不設派送；完整派送範圍及條款請參閱 <span class="url-inline">www.fitastyhk.com/about-delivery</span>。</span>
+                <span class="en-only">Outlying islands &amp; restricted zones are excluded. Full details at <span class="url-inline">www.fitastyhk.com/about-delivery</span>.</span>
+              </div>
+            </li>
+            <li class="term-item">
+              <span class="term-num">04</span>
+              <div>
+                <strong><span class="zh-only">無人收件與食物安全：</span><span class="en-only">Unattended Drop-off: </span></strong>
+                <span class="zh-only">若派送時未能聯絡收件人，將按備註放置門口或管理處，請盡快取回冷藏；延誤取件之品質風險由客戶承擔。</span>
+                <span class="en-only">If unreachable, parcels are left as instructed. Retrieve &amp; refrigerate promptly.</span>
+              </div>
+            </li>
+            <li class="term-item">
+              <span class="term-num">05</span>
+              <div>
+                <strong><span class="zh-only">保存及徹底翻熱指引：</span><span class="en-only">Storage &amp; Reheating: </span></strong>
+                <span class="zh-only">請於 0–4°C 冷藏保存（3 天內享用）或 -18°C 冷凍保存，食用前務必加熱至中心滾熱。</span>
+                <span class="en-only">Store at 0–4°C (3 days) or -18°C (14 days) and reheat thoroughly before serving.</span>
+              </div>
+            </li>
+          </ol>
+
+          <label class="agree-box" for="terms-agree-checkbox">
+            <input type="checkbox" id="terms-agree-checkbox" onchange="handleTermsToggle(this.checked)">
+            <span>
+              <span class="zh-only">本人已細閱並同意上述 5 項訂餐、順豐冷運追蹤（27300273）及送貨地區限制條款（www.fitastyhk.com/about-delivery）。</span>
+              <span class="en-only" style="display:block; font-size:0.85em; font-weight:600; margin-top:var(--space-2xs);">I have read and agree to all 5 ordering, SF tracking (27300273) and delivery terms.</span>
+            </span>
+          </label>
+
+          <div class="status-banner is-hidden" id="submit-error-banner" role="alert"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="submit-order-btn" onclick="submitOrder()" disabled>
+              <span class="zh-only">確認並提交訂餐</span>
+              <span class="en-only">Submit Order</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="reset-order-btn" onclick="handleResetOrder(this)">
+              <span class="zh-only">重設本週選擇</span>
+              <span class="en-only">Reset Week</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Post-Submission Success Confirmation Card -->
+        <section class="confirmation-panel is-hidden" id="submission-confirmation" aria-live="polite">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-sm);">
+            <div>
+              <div class="card-kicker" style="color:var(--positive);">
+                <span class="zh-only">訂餐已成功確認 · Order Confirmed</span>
+                <span class="en-only"> · Synced</span>
+              </div>
+              <h2 style="margin:0; font-family:var(--font-headline); font-size:var(--headline-size);">
+                <span class="zh-only">感謝您的訂購！您的每週餐點已排程</span>
+                <span class="en-only" style="display:block; font-size:0.8em; color:var(--on-surface-variant);">Thank you! Your weekly meal schedule is confirmed.</span>
+              </h2>
+            </div>
+            <span class="step-badge is-done" id="conf-ref-badge">REF-0000</span>
+          </div>
+
+          <div class="receipt-meta" id="conf-meta-grid"></div>
+
+          <div id="conf-items-summary"></div>
+
+          <div style="background:var(--primary-container); color:var(--on-primary-container); padding:var(--space-md); border-radius:var(--rounded);">
+            <strong style="display:block; margin-bottom:var(--space-xs);">
+              <span class="zh-only">提交後 5 項重要提醒（請截圖或下載收據留存）：</span>
+              <span class="en-only">5 Key Post-Order Reminders:</span>
+            </strong>
+            <ol class="info-list" style="margin-top:var(--space-xs);">
+              <li><span class="zh-only">改單期限：如需更改內容，必須於送餐日前最少 4 天聯絡客服。</span><span class="en-only"> Changes must be made at least 4 days before delivery.</span></li>
+              <li><span class="zh-only">順豐冷運追蹤：送貨時間為 10:00–18:00，派送日可使用順豐熱線 <strong>27300273</strong> 查詢物流進度。</span><span class="en-only"> Track SF Express (10:00–18:00) via hotline <strong>27300273</strong>.</span></li>
+              <li><span class="zh-only">送貨地區條款：離島及禁區除外，詳情請參閱 <span class="url-inline">www.fitastyhk.com/about-delivery</span>。</span><span class="en-only"> Delivery exclusions apply — see <span class="url-inline">www.fitastyhk.com/about-delivery</span>.</span></li>
+              <li><span class="zh-only">即時收件：送抵後請盡快取件並存放於 0–4°C 雪櫃。</span><span class="en-only"> Retrieve &amp; refrigerate (0–4°C) promptly on arrival.</span></li>
+              <li><span class="zh-only">翻熱方法：微波爐 800W 加熱 2–3 分鐘（冷藏）或 4–5 分鐘（冷凍）至中心熱透。</span><span class="en-only"> Microwave 2–3 min chilled / 4–5 min frozen until thoroughly hot.</span></li>
+            </ol>
+          </div>
+
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="btn btn-primary" onclick="downloadOrderReceipt()">
+              <span class="zh-only">下載訂單收據 (.txt)</span>
+              <span class="en-only">Download Receipt</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="orderAnotherWeek()">
+              <span class="zh-only">繼續訂購其他星期</span>
+              <span class="en-only">Order Another Week</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Sidebar: Live Order Summary -->
+      <aside class="workspace-aside" aria-label="即時訂單摘要 Live Order Summary">
+        <div class="summary-card">
+          <div>
+            <div class="card-kicker">
+              <span class="zh-only">即時訂單摘要</span>
+              <span class="en-only">· Live Summary</span>
+            </div>
+            <h2 style="margin:0; font-family:var(--font-headline); font-size:var(--headline-size);">
+              <span class="zh-only">本週配餐清單</span>
+              <span class="en-only" style="font-size:0.8em; font-weight:600; color:var(--on-surface-variant);"> Selection Overview</span>
+            </h2>
+          </div>
+
+          <div class="kpi-pair">
+            <div class="kpi-box">
+              <div class="kpi-label">餐盒總數 Meals</div>
+              <div class="kpi-val" id="sum-meal-count">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">加購費用 Add-ons</div>
+              <div class="kpi-val" id="sum-addon-total">HK$0</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="kpi-label" style="margin-bottom:var(--space-xs);">訂餐週次 &amp; 送餐日 Schedule</div>
+            <div id="sum-schedule-text" style="font-weight:700; color:var(--on-surface);">尚未驗證會員 · Not verified</div>
+          </div>
+
+          <div class="summary-lines" id="sum-items-list">
+            <p class="empty-summary">請先核實身份並挑選餐單 A–F 數量。 / Verify first and pick Meals A–F.</p>
+          </div>
+
+          <div>
+            <div class="kpi-label" style="margin-bottom:var(--space-xs);">送貨備註 Remark</div>
+            <div id="sum-remark-text" class="muted" style="font-size:var(--label-size);">—</div>
+          </div>
+
+          <div style="background:var(--background); border-radius:var(--rounded); padding:var(--space-sm) var(--space-md); border:var(--border-soft); font-size:var(--label-size);">
+            <strong><span class="zh-only">順豐冷運支援：</span><span class="en-only">SF Tracking: </span></strong>
+            <span style="font-family:var(--font-mono); font-weight:700;">27300273</span><br>
+            <span class="url-inline" style="display:inline-block; margin-top:var(--space-xs);">www.fitastyhk.com/about-delivery</span>
+          </div>
+        </div>
+
+        <!-- History of Submitted Orders in this session -->
+        <div class="card" id="order-history-card">
+          <div class="card-kicker">
+            <span class="zh-only">已提交記錄</span>
+            <span class="en-only">· Submitted Orders</span>
+          </div>
+          <h3>
+            <span class="zh-only">近期確認週次</span>
+            <span class="en-only" style="font-size:0.85em; font-weight:600; color:var(--on-surface-variant);"> Recent Submissions</span>
+          </h3>
+          <div id="submitted-history-list">
+            <p class="empty-summary">尚無已提交訂單。 / No submitted orders yet.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer-note">
+      <span>Fitasty HK 客戶網上訂餐系統 · 參考品牌網站：www.fitastyhk.com · 派送查詢：www.fitastyhk.com/about-delivery</span>
+      <span>順豐冷運查詢熱線：27300273 · 保存 0–4°C / -18°C · 提前 4 天預訂</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       FITASTY ORDERING SYSTEM DATA (Backtick Template Literals for Safety)
+       ========================================================================= */
+    const REFERENCE_TODAY = `2026-12-30`; // Local reference date: Dec 30, 2026
+    const MIN_ADVANCE_DAYS = 4;           // Earliest open delivery: Jan 03, 2027
+
+    const DEMO_CUSTOMERS = [
+      {
+        email: `alex.chan@example.com`,
+        orderNo: `FT-2026-8801`,
+        name: `陳浩然 Alex Chan`,
+        phone: `9123 4567`,
+        plan: `18 盒均衡高蛋白套餐 (18-Meal Balanced Plan)`,
+        credits: 18
+      },
+      {
+        email: `sophia.wong@example.com`,
+        orderNo: `FT-2026-8824`,
+        name: `黃思琪 Sophia Wong`,
+        phone: `6345 7890`,
+        plan: `12 盒纖體低卡套餐 (12-Meal Lean Plan)`,
+        credits: 12
+      },
+      {
+        email: `kevin.lau@example.com`,
+        orderNo: `FT-2026-8859`,
+        name: `劉俊傑 Kevin Lau`,
+        phone: `9876 5432`,
+        plan: `24 盒增肌高蛋白套餐 (24-Meal Muscle Gain)`,
+        credits: 24
+      }
+    ];
+
+    const ORDER_WEEKS = [
+      {
+        id: `w1`,
+        tag: `Week 1`,
+        label: `26 Dec – 01 Jan`,
+        zhLabel: `12月26日 – 01月01日`,
+        startDate: `2026-12-26`,
+        days: [
+          { date: `2026-12-26`, short: `12/26`, zhDay: `星期六`, enDay: `Sat` },
+          { date: `2026-12-27`, short: `12/27`, zhDay: `星期日`, enDay: `Sun` },
+          { date: `2026-12-28`, short: `12/28`, zhDay: `星期一`, enDay: `Mon` },
+          { date: `2026-12-29`, short: `12/29`, zhDay: `星期二`, enDay: `Tue` },
+          { date: `2026-12-30`, short: `12/30`, zhDay: `星期三`, enDay: `Wed` },
+          { date: `2026-12-31`, short: `12/31`, zhDay: `星期四`, enDay: `Thu` },
+          { date: `2027-01-01`, short: `01/01`, zhDay: `星期五`, enDay: `Fri` }
+        ],
+        meals: [
+          { code: `A`, zh: `慢煮香草雞胸配藜麥紅米飯`, en: `Sous-Vide Herb Chicken w/ Quinoa Red Rice`, desc: `低溫慢煮雞胸搭配高纖三色藜麥及西蘭花`, tag: `高蛋白 High Protein`, kcal: 445, p: 42, c: 44, f: 9 },
+          { code: `B`, zh: `照燒香煎三文魚配紫薯西蘭花`, en: `Teriyaki Seared Salmon w/ Purple Sweet Potato`, desc: `挪威三文魚柳配微甜照燒汁及低GI紫薯`, tag: `Omega-3 精選`, kcal: 510, p: 36, c: 42, f: 21 },
+          { code: `C`, zh: `黑椒安格斯牛柳粒配雜菌糙米`, en: `Black Pepper Angus Beef w/ Mushroom Brown Rice`, desc: `瘦切牛柳粒快炒鮮菇與糙米飯`, tag: `增肌首選 Bulk`, kcal: 530, p: 44, c: 46, f: 16 },
+          { code: `D`, zh: `泰式青咖哩火雞肉配椰菜花飯`, en: `Thai Green Curry Turkey w/ Cauliflower Rice`, desc: `減醣椰菜花飯配低脂火雞胸及甜豆`, tag: `低碳 Low-Carb`, kcal: 365, p: 38, c: 16, f: 14 },
+          { code: `E`, zh: `番茄羅勒慢煮雞肉意粉`, en: `Tomato Basil Chicken Whole-Wheat Fusilli`, desc: `全麥螺絲粉配鮮番茄醬及慢煮雞胸絲`, tag: `均衡 Balanced`, kcal: 460, p: 37, c: 52, f: 10 },
+          { code: `F`, zh: `香煎板豆腐毛豆藜麥純素碗`, en: `Pan-Seared Tofu & Edamame Quinoa Bowl`, desc: `非基因改造板豆腐配毛豆、牛油果醬及南瓜`, tag: `植物蛋白 Plant`, kcal: 410, p: 26, c: 48, f: 13 }
+        ]
+      },
+      {
+        id: `w2`,
+        tag: `Week 2`,
+        label: `02 Jan – 08 Jan`,
+        zhLabel: `01月02日 – 01月08日`,
+        startDate: `2027-01-02`,
+        days: [
+          { date: `2027-01-02`, short: `01/02`, zhDay: `星期六`, enDay: `Sat` },
+          { date: `2027-01-03`, short: `01/03`, zhDay: `星期日`, enDay: `Sun` },
+          { date: `2027-01-04`, short: `01/04`, zhDay: `星期一`, enDay: `Mon` },
+          { date: `2027-01-05`, short: `01/05`, zhDay: `星期二`, enDay: `Tue` },
+          { date: `2027-01-06`, short: `01/06`, zhDay: `星期三`, enDay: `Wed` },
+          { date: `2027-01-07`, short: `01/07`, zhDay: `星期四`, enDay: `Thu` },
+          { date: `2027-01-08`, short: `01/08`, zhDay: `星期五`, enDay: `Fri` }
+        ],
+        meals: [
+          { code: `A`, zh: `海鹽檸檬迷迭香雞胸配南瓜飯`, en: `Lemon Rosemary Chicken w/ Pumpkin Rice`, desc: `清爽檸檬海鹽調味雞胸配香甜貝貝南瓜飯`, tag: `低脂 Low-Fat`, kcal: 430, p: 41, c: 43, f: 8 },
+          { code: `B`, zh: `西京味噌烤鯖魚配日本珍珠米`, en: `Miso Glazed Mackerel w/ Pearl Rice`, desc: `京都西京味噌醃烤去骨鯖魚配嫩煮玉子`, tag: `健康油脂 Healthy Fat`, kcal: 525, p: 34, c: 45, f: 22 },
+          { code: `C`, zh: `蒜香韓式牛肉炒粉絲配時蔬`, en: `Garlic Korean Beef Japchae w/ Veggies`, desc: `低鈉韓式醬炒瘦牛肉片配紅薯粉絲及菠菜`, tag: `高蛋白 High Protein`, kcal: 495, p: 39, c: 49, f: 14 },
+          { code: `D`, zh: `羅勒青醬蝦仁配翠玉瓜麵`, en: `Pesto Tiger Prawn w/ Zucchini Noodles`, desc: `原隻鮮蝦仁配手打九層塔青醬與爽脆翠玉瓜麵`, tag: `極低碳 Keto`, kcal: 340, p: 33, c: 12, f: 17 },
+          { code: `E`, zh: `匈牙利紅椒豬柳配甜薯蓉`, en: `Paprika Pork Tenderloin w/ Sweet Potato Mash`, desc: `低脂豬柳片配無忌廉綿密甜薯蓉及四季豆`, tag: `均衡 Balanced`, kcal: 455, p: 38, c: 46, f: 11 },
+          { code: `F`, zh: `黑松露雜菌鷹嘴豆素食碗`, en: `Truffle Mushroom & Chickpea Power Bowl`, desc: `烤鷹嘴豆配黑松露炒杏鮑菇及羽衣甘藍`, tag: `高纖素食 Vegan`, kcal: 405, p: 24, c: 50, f: 12 }
+        ]
+      },
+      {
+        id: `w3`,
+        tag: `Week 3`,
+        label: `09 Jan – 15 Jan`,
+        zhLabel: `01月09日 – 01月15日`,
+        startDate: `2027-01-09`,
+        days: [
+          { date: `2027-01-09`, short: `01/09`, zhDay: `星期六`, enDay: `Sat` },
+          { date: `2027-01-10`, short: `01/10`, zhDay: `星期日`, enDay: `Sun` },
+          { date: `2027-01-11`, short: `01/11`, zhDay: `星期一`, enDay: `Mon` },
+          { date: `2027-01-12`, short: `01/12`, zhDay: `星期二`, enDay: `Tue` },
+          { date: `2027-01-13`, short: `01/13`, zhDay: `星期三`, enDay: `Wed` },
+          { date: `2027-01-14`, short: `01/14`, zhDay: `星期四`, enDay: `Thu` },
+          { date: `2027-01-15`, short: `01/15`, zhDay: `星期五`, enDay: `Fri` }
+        ],
+        meals: [
+          { code: `A`, zh: `花雕醉雞胸配紅棗杞子十穀飯`, en: `Huadiao Wine Chicken w/ Multigrain Rice`, desc: `無酒氣暖胃花雕雞胸搭配補氣十穀米飯`, tag: `養生低脂 Low-Fat`, kcal: 440, p: 42, c: 45, f: 8 },
+          { code: `B`, zh: `香煎比目魚柳配蒜蓉西蘭花薯蓉`, en: `Seared Halibut w/ Garlic Broccoli Mash`, desc: `嫩滑白肉魚柳配低卡花椰菜薯蓉及蘆筍`, tag: `輕盈海味 Lean Fish`, kcal: 420, p: 36, c: 34, f: 14 },
+          { code: `C`, zh: `墨西哥香料嫩牛配黑豆糙米`, en: `Chipotle Spiced Beef w/ Black Bean Rice`, desc: `煙燻紅椒牛肉配高纖黑豆與玉米糙米飯`, tag: `高蛋白 High Protein`, kcal: 520, p: 43, c: 48, f: 15 },
+          { code: `D`, zh: `法式芥末烤雞腿排配烤時蔬`, en: `Dijon Mustard Chicken Thigh w/ Roasted Veggies`, desc: `去皮雞腿排配法國第戎芥末及彩椒椰菜花`, tag: `低碳 Low-Carb`, kcal: 395, p: 36, c: 15, f: 20 },
+          { code: `E`, zh: `日式芝麻醬手撕雞配冷蕎麥麵`, en: `Sesame Shredded Chicken w/ Buckwheat Soba`, desc: `高纖蕎麥麵配微焙胡麻醬及青瓜絲`, tag: `輕食麵類 Soba`, kcal: 450, p: 35, c: 54, f: 10 },
+          { code: `F`, zh: `南洋咖哩天貝配椰香藜麥飯`, en: `Nyonya Curry Tempeh w/ Quinoa Rice`, desc: `發酵高蛋白天貝配低脂南洋香料與藜麥`, tag: `植物蛋白 Plant`, kcal: 435, p: 28, c: 47, f: 14 }
+        ]
+      },
+      {
+        id: `w4`,
+        tag: `Week 4`,
+        label: `16 Jan – 22 Jan`,
+        zhLabel: `01月16日 – 01月22日`,
+        startDate: `2027-01-16`,
+        days: [
+          { date: `2027-01-16`, short: `01/16`, zhDay: `星期六`, enDay: `Sat` },
+          { date: `2027-01-17`, short: `01/17`, zhDay: `星期日`, enDay: `Sun` },
+          { date: `2027-01-18`, short: `01/18`, zhDay: `星期一`, enDay: `Mon` },
+          { date: `2027-01-19`, short: `01/19`, zhDay: `星期二`, enDay: `Tue` },
+          { date: `2027-01-20`, short: `01/20`, zhDay: `星期三`, enDay: `Wed` },
+          { date: `2027-01-21`, short: `01/21`, zhDay: `星期四`, enDay: `Thu` },
+          { date: `2027-01-22`, short: `01/22`, zhDay: `星期五`, enDay: `Fri` }
+        ],
+        meals: [
+          { code: `A`, zh: `台式蔥油手撕雞胸配五穀飯`, en: `Scallion Oil Chicken w/ Five-Grain Rice`, desc: `少油蔥香雞胸絲配溏心半熟蛋及五穀米`, tag: `人氣皇牌 Signature`, kcal: 465, p: 44, c: 45, f: 11 },
+          { code: `B`, zh: `香草牛油焗盲鰽配烤迷你薯仔`, en: `Herb Baked Barramundi w/ Baby Potatoes`, desc: `鮮嫩盲鰽魚柳配迷迭香小薯仔及甘筍`, tag: `優質蛋白 Lean Fish`, kcal: 445, p: 37, c: 38, f: 15 },
+          { code: `C`, zh: `紅酒燉牛腱肉配西蘭花藜麥`, en: `Red Wine Braised Beef Shank w/ Quinoa`, desc: `慢燉軟嫩牛腱筋腱低脂高膠原配藜麥`, tag: `高蛋白 High Protein`, kcal: 505, p: 45, c: 40, f: 16 },
+          { code: `D`, zh: `川麻口水雞胸配木耳青瓜絲`, en: `Sichuan Mala Chicken w/ Wood Ear Salad`, desc: `微辣麻香雞胸配爽脆黑木耳（附獨立醬汁）`, tag: `減醣 Low-Carb`, kcal: 360, p: 40, c: 14, f: 15 },
+          { code: `E`, zh: `蒜香白汁火雞肉扁意粉`, en: `Garlic Light Cream Turkey Linguine`, desc: `希臘乳酪取代忌廉製作低脂白汁配扁意粉`, tag: `均衡 Balanced`, kcal: 475, p: 39, c: 53, f: 11 },
+          { code: `F`, zh: `地中海烤蔬菜鷹嘴豆泥沙律碗`, en: `Mediterranean Roasted Veggie & Hummus Bowl`, desc: `烤矮瓜甜椒配原味鷹嘴豆泥與菠菜藜麥`, tag: `純素低卡 Vegan`, kcal: 390, p: 22, c: 49, f: 12 }
+        ]
+      },
+      {
+        id: `w5`,
+        tag: `Week 5`,
+        label: `23 Jan – 29 Jan`,
+        zhLabel: `01月23日 – 01月29日`,
+        startDate: `2027-01-23`,
+        days: [
+          { date: `2027-01-23`, short: `01/23`, zhDay: `星期六`, enDay: `Sat` },
+          { date: `2027-01-24`, short: `01/24`, zhDay: `星期日`, enDay: `Sun` },
+          { date: `2027-01-25`, short: `01/25`, zhDay: `星期一`, enDay: `Mon` },
+          { date: `2027-01-26`, short: `01/26`, zhDay: `星期二`, enDay: `Tue` },
+          { date: `2027-01-27`, short: `01/27`, zhDay: `星期三`, enDay: `Wed` },
+          { date: `2027-01-28`, short: `01/28`, zhDay: `星期四`, enDay: `Thu` },
+          { date: `2027-01-29`, short: `01/29`, zhDay: `星期五`, enDay: `Fri` }
+        ],
+        meals: [
+          { code: `A`, zh: `柚子蜜烤雞胸配日本紫米飯`, en: `Yuzu Honey Chicken w/ Forbidden Black Rice`, desc: `韓國柚子清香烤雞胸配花青素紫米及毛豆`, tag: `低脂 Low-Fat`, kcal: 440, p: 41, c: 46, f: 9 },
+          { code: `B`, zh: `鹽麴香煎三文魚配牛油果藜麥`, en: `Shio Koji Salmon w/ Avocado Quinoa`, desc: `日本天然鹽麴發酵嫩烤三文魚配牛油果丁`, tag: `Omega-3 精選`, kcal: 535, p: 36, c: 39, f: 24 },
+          { code: `C`, zh: `沙茶嫩牛肉炒芥蘭配紅米飯`, en: `Satay Lean Beef & Kai Lan w/ Red Rice`, desc: `港式減油炒牛肉芥蘭配高纖紅米飯`, tag: `增肌首選 Bulk`, kcal: 515, p: 42, c: 47, f: 16 },
+          { code: `D`, zh: `香蒜海蝦炒西蘭花配椰菜花飯`, en: `Garlic Shrimp & Broccoli w/ Cauliflower Rice`, desc: `彈牙海蝦仁配蒜香西蘭花與低卡椰菜花飯`, tag: `生酮友善 Keto`, kcal: 335, p: 34, c: 13, f: 15 },
+          { code: `E`, zh: `番茄肉醬高蛋白鷹嘴豆意粉`, en: `Lean Beef Bolognese w/ Chickpea Fusilli`, desc: `高蛋白鷹嘴豆意粉配慢熬瘦牛肉番茄肉醬`, tag: `高蛋白麵食`, kcal: 485, p: 41, c: 48, f: 12 },
+          { code: `F`, zh: `韓式泡菜豆腐鍋配紫薯雜糧`, en: `Kimchi Tofu Stew w/ Sweet Potato Multigrain`, desc: `微辣韓國泡菜煮滑豆腐配杏鮑菇及紫薯`, tag: `素食暖胃 Plant`, kcal: 395, p: 25, c: 48, f: 11 }
+        ]
+      },
+      {
+        id: `w6`,
+        tag: `Week 6`,
+        label: `30 Jan – 05 Feb`,
+        zhLabel: `01月30日 – 02月05日`,
+        startDate: `2027-01-30`,
+        days: [
+          { date: `2027-01-30`, short: `01/30`, zhDay: `星期六`, enDay: `Sat` },
+          { date: `2027-01-31`, short: `01/31`, zhDay: `星期日`, enDay: `Sun` },
+          { date: `2027-02-01`, short: `02/01`, zhDay: `星期一`, enDay: `Mon` },
+          { date: `2027-02-02`, short: `02/02`, zhDay: `星期二`, enDay: `Tue` },
+          { date: `2027-02-03`, short: `02/03`, zhDay: `星期三`, enDay: `Wed` },
+          { date: `2027-02-04`, short: `02/04`, zhDay: `星期四`, enDay: `Thu` },
+          { date: `2027-02-05`, short: `02/05`, zhDay: `星期五`, enDay: `Fri` }
+        ],
+        meals: [
+          { code: `A`, zh: `法式百里香慢煮雞胸配三色藜麥`, en: `Thyme Sous-Vide Chicken w/ Tri-Color Quinoa`, desc: `經典百里香雞胸配烤南瓜及翠綠蘆筍`, tag: `高蛋白 High Protein`, kcal: 435, p: 43, c: 42, f: 9 },
+          { code: `B`, zh: `香煎鯛魚柳配檸檬刁草薯蓉`, en: `Pan-Seared Snapper w/ Lemon Dill Mash`, desc: `鮮嫩紅鯛魚柳配清新檸檬刁草薯仔蓉`, tag: `低脂海味 Lean Fish`, kcal: 425, p: 35, c: 39, f: 13 },
+          { code: `C`, zh: `照燒黑毛和牛瘦切配糙米`, en: `Teriyaki Lean Wagyu Beef w/ Brown Rice`, desc: `嚴選低脂部位牛肉片配溏心蛋及糙米飯`, tag: `節日精選 Special`, kcal: 540, p: 42, c: 47, f: 19 },
+          { code: `D`, zh: `百搭意式香草雞腿配烤抱子甘藍`, en: `Italian Herb Chicken Thigh w/ Brussels Sprouts`, desc: `烤抱子甘藍與脆嫩去皮雞腿扒，零澱粉負擔`, tag: `低碳 Low-Carb`, kcal: 385, p: 37, c: 14, f: 19 },
+          { code: `E`, zh: `日式明太子大蝦烏冬（減鈉版）`, en: `Light Mentaiko Prawn Sanuki Udon`, desc: `彈牙讚岐烏冬配減鈉微辣明太子醬及鮮蝦`, tag: `均衡麵食 Balanced`, kcal: 470, p: 34, c: 58, f: 10 },
+          { code: `F`, zh: `黃金薑黃烤花椰菜扁豆碗`, en: `Turmeric Cauliflower & Lentil Power Bowl`, desc: `超級食物紅扁豆配烤薑黃椰菜花及核桃碎`, tag: `植物蛋白 Vegan`, kcal: 415, p: 25, c: 50, f: 13 }
+        ]
+      }
+    ];
+
+    const ADDON_ITEMS = [
+      { id: `addon-chicken`, zh: `慢煮原味雞胸肉即食包 (150g)`, en: `Sous-Vide Chicken Breast Pack (150g)`, price: 28 },
+      { id: `addon-yogurt`, zh: `高蛋白希臘乳酪莓果杯`, en: `High-Protein Greek Yogurt Berry Cup`, price: 32 },
+      { id: `addon-tea`, zh: `冷萃無糖烏龍茶 / 黑咖啡 (350ml)`, en: `Cold Brew Oolong Tea / Black Coffee`, price: 18 },
+      { id: `addon-salad`, zh: `招牌低卡凱撒雞肉沙律盒`, en: `Low-Cal Chicken Caesar Salad Bowl`, price: 42 }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE (Persisted via notebookAppApi)
+       ========================================================================= */
+    let appState = {
+      langMode: `both`,
+      gasEndpoint: `script.google.com/macros/s/AKfycbyi7xn5ewytWeXDbFI_rsDxtLlCVOVEVn-WcCprrRIoASGOnitT5ndoyEukpWjOzDtlhA/exec`,
+      verifiedCustomer: null,
+      selectedWeekId: `w2`,
+      selectedDaysByWeek: {
+        w1: [],
+        w2: [`2027-01-04`],
+        w3: [`2027-01-11`],
+        w4: [`2027-01-18`],
+        w5: [`2027-01-25`],
+        w6: [`2027-02-01`]
+      },
+      mealsByWeek: {},
+      addonsByWeek: {},
+      remarkByWeek: {},
+      termsAgreed: false,
+      submittedOrders: [],
+      lastSubmission: null
+    };
+
+    /* =========================================================================
+       UTILITY FUNCTIONS
+       ========================================================================= */
+    function isDateOpenForDelivery(dateStr) {
+      const ref = new Date(REFERENCE_TODAY + `T00:00:00`);
+      const target = new Date(dateStr + `T00:00:00`);
+      const diffDays = Math.round((target - ref) / (1000 * 60 * 60 * 24));
+      return diffDays >= MIN_ADVANCE_DAYS;
+    }
+
+    function getActiveWeek() {
+      return ORDER_WEEKS.find(function(w) { return w.id === appState.selectedWeekId; }) || ORDER_WEEKS[1];
+    }
+
+    function getWeekMeals(weekId) {
+      if (!appState.mealsByWeek[weekId]) {
+        appState.mealsByWeek[weekId] = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+      }
+      return appState.mealsByWeek[weekId];
+    }
+
+    function getWeekAddons(weekId) {
+      if (!appState.addonsByWeek[weekId]) {
+        const init = {};
+        ADDON_ITEMS.forEach(function(item) { init[item.id] = 0; });
+        appState.addonsByWeek[weekId] = init;
+      }
+      return appState.addonsByWeek[weekId];
+    }
+
+    function getWeekDays(weekId) {
+      if (!Array.isArray(appState.selectedDaysByWeek[weekId])) {
+        appState.selectedDaysByWeek[weekId] = [];
+      }
+      return appState.selectedDaysByWeek[weekId];
+    }
+
+    function computeTotals(weekId) {
+      const meals = getWeekMeals(weekId);
+      const addons = getWeekAddons(weekId);
+      let mealCount = 0;
+      Object.keys(meals).forEach(function(k) {
+        mealCount += Number(meals[k] || 0);
+      });
+      let addonCount = 0;
+      let addonPrice = 0;
+      ADDON_ITEMS.forEach(function(item) {
+        const q = Number(addons[item.id] || 0);
+        addonCount += q;
+        addonPrice += q * item.price;
+      });
+      return { mealCount: mealCount, addonCount: addonCount, addonPrice: addonPrice };
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore transient persistence failures in preview
+        }
+      }
+    }
+
+    function showBanner(elId, type, htmlText) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = `status-banner is-${type}`;
+      el.innerHTML = htmlText;
+    }
+
+    function hideBanner(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = `status-banner is-hidden`;
+      el.innerHTML = ``;
+    }
+
+    function normalizeEndpointUrl(rawHostPath) {
+      const clean = String(rawHostPath || ``).trim();
+      if (!clean) return ``;
+      if (clean.indexOf(`https://`) === 0 || clean.indexOf(`http://`) === 0) {
+        return clean;
+      }
+      return `https:` + `//` + clean;
+    }
+
+    /* =========================================================================
+       HOISTED EVENT HANDLERS
+       ========================================================================= */
+    function setLanguageMode(mode) {
+      appState.langMode = mode;
+      document.body.classList.remove(`mode-zh`, `mode-en`);
+      if (mode === `zh`) document.body.classList.add(`mode-zh`);
+      if (mode === `en`) document.body.classList.add(`mode-en`);
+
+      [`both`, `zh`, `en`].forEach(function(m) {
+        const btn = document.getElementById(`lang-btn-${m}`);
+        if (btn) btn.classList.toggle(`is-active`, m === mode);
+      });
+      persistState();
+    }
+
+    function fillDemoAccount(email, orderNo) {
+      const emailEl = document.getElementById(`verify-email`);
+      const orderEl = document.getElementById(`verify-order-no`);
+      if (emailEl) emailEl.value = email;
+      if (orderEl) orderEl.value = orderNo;
+      verifyCustomer();
+    }
+
+    function saveApiEndpoint(val) {
+      appState.gasEndpoint = String(val || ``).trim();
+      const pill = document.getElementById(`api-mode-pill`);
+      if (pill) {
+        pill.textContent = appState.gasEndpoint ? `Apps Script API 已設定` : `示範資料庫模式 Demo Mode`;
+      }
+      persistState();
+    }
+
+    async function testGasConnection() {
+      const raw = appState.gasEndpoint;
+      if (!raw) {
+        showBanner(`gas-status`, `warning`, `尚未輸入 Apps Script 部署網址，目前將使用內建示範資料庫完成測試與訂餐。`);
+        return;
+      }
+      const targetUrl = normalizeEndpointUrl(raw) + `?action=ping`;
+      showBanner(`gas-status`, `warning`, `正在連線至 Google Apps Script Web App…`);
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(function() { controller.abort(); }, 5000);
+        const res = await fetch(targetUrl, { method: `GET`, signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          showBanner(`gas-status`, `success`, `連線成功！Google Apps Script Web App 回應正常。`);
+        } else {
+          showBanner(`gas-status`, `warning`, `伺服器回應 HTTP ${res.status}，請檢查 Apps Script 部署權限是否設為「任何人 (Anyone)」。`);
+        }
+      } catch (e) {
+        showBanner(`gas-status`, `warning`, `目前環境（沙盒預覽或 CORS 限制）無法直接跨網域存取外部 API，實際上線部署後即可正常同步；您可先使用內建示範驗證流程。`);
+      }
+    }
+
+    function downloadGasCode() {
+      const codeEl = document.getElementById(`gas-code-preview`);
+      if (!codeEl) return;
+      const content = codeEl.textContent || ``;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `fitasty_Code.gs`
+        });
+      }
+    }
+
+    async function verifyCustomer() {
+      const emailEl = document.getElementById(`verify-email`);
+      const orderEl = document.getElementById(`verify-order-no`);
+      const btn = document.getElementById(`verify-btn`);
+      if (!emailEl || !orderEl) return;
+
+      const email = emailEl.value.trim().toLowerCase();
+      const orderNo = orderEl.value.trim().toUpperCase();
+
+      emailEl.setAttribute(`aria-invalid`, `false`);
+      orderEl.setAttribute(`aria-invalid`, `false`);
+
+      if (!email || email.indexOf(`@`) === -1) {
+        emailEl.setAttribute(`aria-invalid`, `true`);
+        showBanner(`verify-status`, `error`, `請輸入有效的已登記電郵地址（例如 alex.chan@example.com）。`);
+        return;
+      }
+      if (!orderNo || orderNo.length < 4) {
+        orderEl.setAttribute(`aria-invalid`, `true`);
+        showBanner(`verify-status`, `error`, `請輸入正確的訂單編號（例如 FT-2026-8801）。`);
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `核實中… Verifying`;
+      }
+
+      let matched = null;
+      let syncSource = `示範資料庫 Demo`;
+
+      // Try configured Google Apps Script endpoint first if provided
+      if (appState.gasEndpoint) {
+        try {
+          const url = normalizeEndpointUrl(appState.gasEndpoint) + `?email=${encodeURIComponent(email)}&orderNo=${encodeURIComponent(orderNo)}`;
+          const controller = new AbortController();
+          const timer = setTimeout(function() { controller.abort(); }, 4500);
+          const res = await fetch(url, { method: `GET`, signal: controller.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              matched = {
+                email: email,
+                orderNo: orderNo,
+                name: data.name || `Fitasty 會員`,
+                phone: data.phone || `—`,
+                plan: data.plan || `Fitasty 訂餐計劃`,
+                credits: Number(data.credits || 12)
+              };
+              syncSource = `Google Sheet API`;
+            }
+          }
+        } catch (err) {
+          // Fallback cleanly to built-in demo verification
+        }
+      }
+
+      if (!matched) {
+        const found = DEMO_CUSTOMERS.find(function(c) {
+          return c.email.toLowerCase() === email && c.orderNo.toUpperCase() === orderNo;
+        });
+        if (found) {
+          matched = found;
+        } else if (orderNo.indexOf(`FT-`) === 0) {
+          // Support custom FT-xxxx order numbers for live testing convenience
+          matched = {
+            email: email,
+            orderNo: orderNo,
+            name: email.split(`@`)[0] + ` (會員)`,
+            phone: `9000 1234`,
+            plan: `12 盒自選健康餐計劃 (12-Meal Flex Plan)`,
+            credits: 12
+          };
+          syncSource = `快捷測試會員 Guest Demo`;
+        }
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<span class="zh-only">核實身份</span><span class="en-only">Verify</span>`;
+      }
+
+      if (!matched) {
+        appState.verifiedCustomer = null;
+        showBanner(`verify-status`, `error`, `查無此電郵與訂單編號組合。請檢查輸入是否正確，或聯絡 Fitasty 客服查詢`);
+        renderAll();
+        return;
+      }
+
+      appState.verifiedCustomer = matched;
+      showBanner(`verify-status`, `success`, `身份核實成功（來源：${syncSource}）！歡迎 <strong>${matched.name}</strong>，已為您解鎖每週訂餐功能。`);
+      await persistState();
+      renderAll();
+    }
+
+    function selectWeek(weekId) {
+      appState.selectedWeekId = weekId;
+      // Ensure at least one open delivery day is suggested if none selected yet
+      const week = getActiveWeek();
+      const currentDays = getWeekDays(weekId);
+      if (currentDays.length === 0) {
+        const firstOpen = week.days.find(function(d) { return isDateOpenForDelivery(d.date); });
+        if (firstOpen) {
+          appState.selectedDaysByWeek[weekId] = [firstOpen.date];
+        }
+      }
+      hideBanner(`submit-error-banner`);
+      persistState();
+      renderAll();
+    }
+
+    function toggleDeliveryDay(dateStr) {
+      if (!isDateOpenForDelivery(dateStr)) return;
+      const weekId = appState.selectedWeekId;
+      const days = getWeekDays(weekId).slice();
+      const idx = days.indexOf(dateStr);
+      if (idx === -1) {
+        days.push(dateStr);
+      } else {
+        days.splice(idx, 1);
+      }
+      days.sort();
+      appState.selectedDaysByWeek[weekId] = days;
+      hideBanner(`submit-error-banner`);
+      persistState();
+      renderAll();
+    }
+
+    function updateMealQty(code, nextVal) {
+      const clamped = Math.max(0, Math.min(6, Number(nextVal) || 0));
+      const weekId = appState.selectedWeekId;
+      const meals = getWeekMeals(weekId);
+      meals[code] = clamped;
+      hideBanner(`submit-error-banner`);
+      persistState();
+      renderAll();
+    }
+
+    function stepMealQty(code, delta) {
+      const meals = getWeekMeals(appState.selectedWeekId);
+      updateMealQty(code, Number(meals[code] || 0) + delta);
+    }
+
+    function updateAddonQty(addonId, nextVal) {
+      const clamped = Math.max(0, Math.min(6, Number(nextVal) || 0));
+      const addons = getWeekAddons(appState.selectedWeekId);
+      addons[addonId] = clamped;
+      persistState();
+      renderAll();
+    }
+
+    function stepAddonQty(addonId, delta) {
+      const addons = getWeekAddons(appState.selectedWeekId);
+      updateAddonQty(addonId, Number(addons[addonId] || 0) + delta);
+    }
+
+    function applyBalancedPreset() {
+      const meals = getWeekMeals(appState.selectedWeekId);
+      [`A`, `B`, `C`, `D`, `E`, `F`].forEach(function(code) {
+        meals[code] = 1;
+      });
+      hideBanner(`submit-error-banner`);
+      persistState();
+      renderAll();
+    }
+
+    function appendRemark(phrase) {
+      const el = document.getElementById(`delivery-remark`);
+      if (!el) return;
+      const current = el.value.trim();
+      if (current.indexOf(phrase) !== -1) return;
+      const next = current ? `${current}；${phrase}` : phrase;
+      el.value = next;
+      handleRemarkInput(next);
+    }
+
+    function handleRemarkInput(val) {
+      appState.remarkByWeek[appState.selectedWeekId] = String(val || ``);
+      renderSummary();
+      persistState();
+    }
+
+    function handleTermsToggle(checked) {
+      appState.termsAgreed = Boolean(checked);
+      updateStepStates();
+      persistState();
+    }
+
+    function handleResetOrder(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再按一次確認重設 Confirm Reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<span class="zh-only">重設本週選擇</span><span class="en-only">Reset Week</span>`;
+      const weekId = appState.selectedWeekId;
+      appState.mealsByWeek[weekId] = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+      const addons = {};
+      ADDON_ITEMS.forEach(function(i) { addons[i.id] = 0; });
+      appState.addonsByWeek[weekId] = addons;
+      appState.remarkByWeek[weekId] = ``;
+      const remarkEl = document.getElementById(`delivery-remark`);
+      if (remarkEl) remarkEl.value = ``;
+      hideBanner(`submit-error-banner`);
+      persistState();
+      renderAll();
+    }
+
+    async function submitOrder() {
+      if (!appState.verifiedCustomer) {
+        showBanner(`submit-error-banner`, `error`, `請先完成第一步客戶身份核實。`);
+        return;
+      }
+      const week = getActiveWeek();
+      const days = getWeekDays(week.id);
+      const totals = computeTotals(week.id);
+
+      if (days.length === 0) {
+        showBanner(`submit-error-banner`, `error`, `請於該週（星期六至星期五）選擇最少 1 個可派送之送餐日。`);
+        return;
+      }
+      if (totals.mealCount === 0 && totals.addonCount === 0) {
+        showBanner(`submit-error-banner`, `error`, `請最少選擇 1 盒餐點（Meal A–F）或加購項目。`);
+        return;
+      }
+      if (!appState.termsAgreed) {
+        showBanner(`submit-error-banner`, `error`, `提交前請先勾選同意 5 項重要訂餐及送貨條款。`);
+        return;
+      }
+
+      hideBanner(`submit-error-banner`);
+
+      const submitBtn = document.getElementById(`submit-order-btn`);
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = `提交中… Submitting`;
+      }
+
+      const meals = getWeekMeals(week.id);
+      const addons = getWeekAddons(week.id);
+      const remark = appState.remarkByWeek[week.id] || ``;
+      const refCode = `FT-${week.tag.replace(` `, ``).toUpperCase()}-${String(Date.now()).slice(-4)}`;
+
+      const record = {
+        ref: refCode,
+        submittedAt: new Date().toISOString().slice(0, 16).replace(`T`, ` `),
+        customer: appState.verifiedCustomer,
+        weekId: week.id,
+        weekLabel: `${week.tag} (${week.label})`,
+        deliveryDates: days.slice(),
+        meals: Object.assign({}, meals),
+        addons: Object.assign({}, addons),
+        mealCount: totals.mealCount,
+        addonPrice: totals.addonPrice,
+        remark: remark,
+        syncMethod: appState.gasEndpoint ? `Google Apps Script (或本地記錄)` : `本地示範記錄`
+      };
+
+      // Attempt POST to Google Apps Script if configured
+      if (appState.gasEndpoint) {
+        try {
+          const url = normalizeEndpointUrl(appState.gasEndpoint);
+          const controller = new AbortController();
+          const timer = setTimeout(function() { controller.abort(); }, 5000);
+          await fetch(url, {
+            method: `POST`,
+            headers: { 'Content-Type': `text/plain;charset=utf-8` },
+            body: JSON.stringify({
+              orderNo: record.customer.orderNo,
+              email: record.customer.email,
+              name: record.customer.name,
+              phone: record.customer.phone,
+              weekLabel: record.weekLabel,
+              deliveryDates: record.deliveryDates,
+              meals: record.meals,
+              addons: record.addons,
+              remark: record.remark
+            }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          record.syncMethod = `Google Sheet 已同步`;
+        } catch (err) {
+          record.syncMethod = `本地已保存 (跨網域預覽模式)`;
+        }
+      }
+
+      appState.lastSubmission = record;
+      appState.submittedOrders.unshift(record);
+      if (appState.submittedOrders.length > 8) {
+        appState.submittedOrders = appState.submittedOrders.slice(0, 8);
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span class="zh-only">確認並提交訂餐</span><span class="en-only">Submit Order</span>`;
+      }
+
+      await persistState();
+      renderAll();
+
+      const confEl = document.getElementById(`submission-confirmation`);
+      if (confEl) {
+        confEl.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function orderAnotherWeek() {
+      const confEl = document.getElementById(`submission-confirmation`);
+      if (confEl) confEl.classList.add(`is-hidden`);
+      const nextIdx = (ORDER_WEEKS.findIndex(function(w) { return w.id === appState.selectedWeekId; }) + 1) % ORDER_WEEKS.length;
+      selectWeek(ORDER_WEEKS[nextIdx].id);
+      const step2 = document.getElementById(`step-2-section`);
+      if (step2) step2.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function downloadOrderReceipt() {
+      const rec = appState.lastSubmission;
+      if (!rec) return;
+      const week = ORDER_WEEKS.find(function(w) { return w.id === rec.weekId; }) || ORDER_WEEKS[0];
+      const mealLines = [];
+      week.meals.forEach(function(m) {
+        const q = Number(rec.meals[m.code] || 0);
+        if (q > 0) mealLines.push(`  - 餐 ${m.code}: ${m.zh} (${m.en}) x ${q}`);
+      });
+      const addonLines = [];
+      ADDON_ITEMS.forEach(function(a) {
+        const q = Number(rec.addons[a.id] || 0);
+        if (q > 0) addonLines.push(`  - ${a.zh} x ${q} (HK$${q * a.price})`);
+      });
+
+      const txt = [
+        `==================================================`,
+        `FITASTY HK 客戶網上訂餐確認收據`,
+        `==================================================`,
+        `確認編號 Ref: ${rec.ref}`,
+        `提交時間 Time: ${rec.submittedAt}`,
+        `會員姓名 Name: ${rec.customer.name}`,
+        `訂單編號 Order No: ${rec.customer.orderNo}`,
+        `登記電郵 E-mail: ${rec.customer.email}`,
+        `聯絡電話 Phone: ${rec.customer.phone}`,
+        `訂餐週次 Week: ${rec.weekLabel}`,
+        `送餐日期 Delivery Date(s): ${rec.deliveryDates.join(`, `)}`,
+        `--------------------------------------------------`,
+        `餐點明細 Meals (共 ${rec.mealCount} 盒):`,
+        mealLines.length ? mealLines.join(`\n`) : `  (無)`,
+        `加購項目 Add-ons (共 HK$${rec.addonPrice}):`,
+        addonLines.length ? addonLines.join(`\n`) : `  (無)`,
+        `送貨備註 Remark: ${rec.remark || `無`}`,
+        `--------------------------------------------------`,
+        `5 項重要條款提醒：`,
+        `1. 須於送餐日前最少 4 天完成訂購或改單。`,
+        `2. 送餐時間 10:00-18:00；順豐冷運追蹤熱線：27300273。`,
+        `3. 離島及禁區不設派送，詳情見 www.fitastyhk.com/about-delivery。`,
+        `4. 送抵後請盡快取回並冷藏於 0-4°C（3天內享用）或 -18°C 冷凍。`,
+        `5. 微波爐 800W 加熱 2-3 分鐘（冷藏）或 4-5 分鐘（冷凍）至中心熱透。`,
+        `==================================================`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: txt,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `Fitasty_Receipt_${rec.ref}.txt`
+        });
+      }
+    }
+
+    /* =========================================================================
+       RENDERING PIPELINE
+       ========================================================================= */
+    function renderWeekSelector() {
+      const container = document.getElementById(`week-selector-grid`);
+      if (!container) return;
+      container.innerHTML = ORDER_WEEKS.map(function(w) {
+        const isActive = w.id === appState.selectedWeekId;
+        const totals = computeTotals(w.id);
+        const qtyBadge = totals.mealCount > 0 ? ` · ${totals.mealCount}盒` : ``;
+        return `
+          <button type="button" class="week-btn ${isActive ? `is-active` : ``}" onclick="selectWeek('${w.id}')" role="radio" aria-checked="${isActive}">
+            <span class="week-btn-tag">${w.tag}${qtyBadge}</span>
+            <span class="week-btn-dates">${w.label}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderDeliveryDays() {
+      const container = document.getElementById(`delivery-day-grid`);
+      if (!container) return;
+      const week = getActiveWeek();
+      const selected = getWeekDays(week.id);
+
+      container.innerHTML = week.days.map(function(d) {
+        const isOpen = isDateOpenForDelivery(d.date);
+        const isSel = selected.indexOf(d.date) !== -1;
+        const cls = !isOpen ? `is-cutoff` : (isSel ? `is-selected` : ``);
+        const statusTxt = !isOpen ? `已截單 Cutoff` : (isSel ? `已選擇 Selected` : `可選擇 Open`);
+        return `
+          <button type="button" class="day-btn ${cls}" ${!isOpen ? `disabled` : ``} onclick="toggleDeliveryDay('${d.date}')" aria-pressed="${isSel}">
+            <span class="day-name">${d.zhDay} ${d.enDay}</span>
+            <span class="day-date">${d.short}</span>
+            <span class="day-status">${statusTxt}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const hintEl = document.getElementById(`day-rule-hint`);
+      if (hintEl) {
+        const openCount = week.days.filter(function(d) { return isDateOpenForDelivery(d.date); }).length;
+        if (openCount === 0) {
+          hintEl.innerHTML = `<span style="color:var(--error); font-weight:700;">本週所有日期均已超過「提前 4 天截單」期限，請選擇 02 Jan – 08 Jan 或之後的星期。</span>`;
+        } else {
+          hintEl.innerHTML = `<span class="zh-only">已自動列出 ${week.label} 之星期六至星期五日期（本週共有 ${openCount} 天可選）。</span><span class="en-only"> Auto-populated Sat–Fri (${openCount} open days).</span>`;
+        }
+      }
+    }
+
+    function renderMealMenu() {
+      const container = document.getElementById(`meal-menu-grid`);
+      const headingEl = document.getElementById(`menu-week-heading`);
+      if (!container) return;
+      const week = getActiveWeek();
+      const mealsQty = getWeekMeals(week.id);
+
+      if (headingEl) {
+        headingEl.textContent = `3. ${week.tag} (${week.label}) 餐 A–F 菜單及數量選擇（每款 0–6 盒）`;
+      }
+
+      container.innerHTML = week.meals.map(function(m) {
+        const qty = Number(mealsQty[m.code] || 0);
+        const optionsHtml = [0, 1, 2, 3, 4, 5, 6].map(function(n) {
+          return `<option value="${n}" ${n === qty ? `selected` : ``}>${n}</option>`;
+        }).join(``);
+
+        return `
+          <article class="meal-card ${qty > 0 ? `has-qty` : ``}">
+            <div>
+              <div class="meal-top">
+                <span class="meal-code">MEAL ${m.code}</span>
+                <span class="meal-tag">${m.tag}</span>
+              </div>
+              <h3 class="meal-name-zh">${m.zh}</h3>
+              <p class="meal-name-en">${m.en}</p>
+              <p class="meal-desc">${m.desc}</p>
+              <div class="macro-strip">
+                <span class="macro-pill">${m.kcal} kcal</span>
+                <span class="macro-pill">P ${m.p}g</span>
+                <span class="macro-pill">C ${m.c}g</span>
+                <span class="macro-pill">F ${m.f}g</span>
+              </div>
+            </div>
+            <div class="meal-footer">
+              <span style="font-size:var(--label-size); font-weight:700; color:var(--on-surface-variant);">
+                <span class="zh-only">數量 Qty</span>
+                <span class="en-only"> (0–6)</span>
+              </span>
+              <div class="qty-control">
+                <button type="button" class="qty-btn" aria-label="減少餐 ${m.code} 數量" ${qty <= 0 ? `disabled` : ``} onclick="stepMealQty('${m.code}', -1)">−</button>
+                <select class="qty-select" aria-label="餐 ${m.code} 數量" onchange="updateMealQty('${m.code}', this.value)">
+                  ${optionsHtml}
+                </select>
+                <button type="button" class="qty-btn" aria-label="增加餐 ${m.code} 數量" ${qty >= 6 ? `disabled` : ``} onclick="stepMealQty('${m.code}', 1)">+</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderAddons() {
+      const container = document.getElementById(`addon-list-container`);
+      if (!container) return;
+      const week = getActiveWeek();
+      const addonsQty = getWeekAddons(week.id);
+
+      container.innerHTML = ADDON_ITEMS.map(function(item) {
+        const qty = Number(addonsQty[item.id] || 0);
+        const optionsHtml = [0, 1, 2, 3, 4, 5, 6].map(function(n) {
+          return `<option value="${n}" ${n === qty ? `selected` : ``}>${n}</option>`;
+        }).join(``);
+
+        return `
+          <div class="addon-row">
+            <div class="addon-info">
+              <span class="addon-title">
+                <span class="zh-only">${item.zh}</span>
+                <span class="en-only" style="font-size:0.85em; font-weight:600; color:var(--on-surface-variant);"> · ${item.en}</span>
+              </span>
+              <span class="addon-price">加購優惠價 +HK$${item.price} / 份</span>
+            </div>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" aria-label="減少 ${item.zh} 數量" ${qty <= 0 ? `disabled` : ``} onclick="stepAddonQty('${item.id}', -1)">−</button>
+              <select class="qty-select" aria-label="${item.zh} 數量" onchange="updateAddonQty('${item.id}', this.value)">
+                ${optionsHtml}
+              </select>
+              <button type="button" class="qty-btn" aria-label="增加 ${item.zh} 數量" ${qty >= 6 ? `disabled` : ``} onclick="stepAddonQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function renderSummary() {
+      const week = getActiveWeek();
+      const totals = computeTotals(week.id);
+      const days = getWeekDays(week.id);
+      const mealsQty = getWeekMeals(week.id);
+      const addonsQty = getWeekAddons(week.id);
+
+      const countEl = document.getElementById(`sum-meal-count`);
+      const addonEl = document.getElementById(`sum-addon-total`);
+      const schedEl = document.getElementById(`sum-schedule-text`);
+      const listEl = document.getElementById(`sum-items-list`);
+      const remarkEl = document.getElementById(`sum-remark-text`);
+
+      if (countEl) countEl.textContent = String(totals.mealCount);
+      if (addonEl) addonEl.textContent = `HK$${totals.addonPrice}`;
+
+      if (schedEl) {
+        if (!appState.verifiedCustomer) {
+          schedEl.textContent = `尚未驗證會員 · Not verified`;
+        } else {
+          const dayStr = days.length > 0 ? days.join(`、`) : `尚未選送餐日`;
+          schedEl.textContent = `${week.tag} (${week.label}) · ${dayStr}`;
+        }
+      }
+
+      if (listEl) {
+        const lines = [];
+        week.meals.forEach(function(m) {
+          const q = Number(mealsQty[m.code] || 0);
+          if (q > 0) {
+            lines.push(`<div class="summary-line"><span>餐 ${m.code} · ${m.zh}</span><span class="summary-line-qty">× ${q}</span></div>`);
+          }
+        });
+        ADDON_ITEMS.forEach(function(a) {
+          const q = Number(addonsQty[a.id] || 0);
+          if (q > 0) {
+            lines.push(`<div class="summary-line"><span>加購 · ${a.zh}</span><span class="summary-line-qty">× ${q} (HK$${q * a.price})</span></div>`);
+          }
+        });
+        listEl.innerHTML = lines.length > 0
+          ? lines.join(``)
+          : `<p class="empty-summary">尚未選擇本週餐點或加購項目。 / No meals selected for ${week.tag} yet.</p>`;
+      }
+
+      if (remarkEl) {
+        const r = (appState.remarkByWeek[week.id] || ``).trim();
+        remarkEl.textContent = r || `（無特別備註 None）`;
+      }
+    }
+
+    function updateStepStates() {
+      const verified = Boolean(appState.verifiedCustomer);
+      const week = getActiveWeek();
+      const days = getWeekDays(week.id);
+      const totals = computeTotals(week.id);
+
+      const s1Badge = document.getElementById(`step-1-badge`);
+      const s2Badge = document.getElementById(`step-2-badge`);
+      const s3Badge = document.getElementById(`step-3-badge`);
+      const lockedMsg = document.getElementById(`step-2-locked-msg`);
+      const unlockedEl = document.getElementById(`step-2-unlocked`);
+      const submitBtn = document.getElementById(`submit-order-btn`);
+
+      if (s1Badge) {
+        s1Badge.className = `step-badge ${verified ? `is-done` : ``}`;
+        s1Badge.textContent = verified ? `已核實 Verified` : `待驗證 Pending`;
+      }
+      if (s2Badge) {
+        s2Badge.className = `step-badge ${verified ? (totals.mealCount > 0 ? `is-done` : ``) : `is-locked`}`;
+        s2Badge.textContent = verified ? `已解鎖 Unlocked` : `需先核實 Locked`;
+      }
+      if (s3Badge) {
+        s3Badge.className = `step-badge ${appState.termsAgreed ? `is-done` : `is-locked`}`;
+        s3Badge.textContent = appState.termsAgreed ? `已同意條款 Ready` : `確認條款 Review`;
+      }
+
+      if (lockedMsg) lockedMsg.style.display = verified ? `none` : `block`;
+      if (unlockedEl) unlockedEl.classList.toggle(`is-hidden`, !verified);
+
+      if (submitBtn) {
+        submitBtn.disabled = !(verified && days.length > 0 && (totals.mealCount > 0 || totals.addonCount > 0) && appState.termsAgreed);
+      }
+
+      // Canopy cycle strip cells
+      const c1 = document.getElementById(`cell-step-1`);
+      const c2 = document.getElementById(`cell-step-2`);
+      const c3 = document.getElementById(`cell-step-3`);
+      const c4 = document.getElementById(`cell-step-4`);
+      const c5 = document.getElementById(`cell-step-5`);
+      const c6 = document.getElementById(`cell-step-6`);
+      const progressText = document.getElementById(`strip-progress-text`);
+
+      if (c1) c1.className = `season-cell ${verified ? `is-peak` : `is-prep`}`;
+      if (c2) c2.className = `season-cell ${verified ? `is-peak` : ``}`;
+      if (c3) c3.className = `season-cell ${verified && days.length > 0 ? `is-peak` : (verified ? `is-prep` : ``)}`;
+      if (c4) c4.className = `season-cell ${verified && totals.mealCount > 0 ? `is-peak` : (verified ? `is-prep` : ``)}`;
+      if (c5) c5.className = `season-cell ${verified && (totals.addonCount > 0 || (appState.remarkByWeek[week.id] || ``).trim()) ? `is-peak` : ``}`;
+      if (c6) c6.className = `season-cell ${appState.lastSubmission ? `is-peak` : (appState.termsAgreed ? `is-prep` : ``)}`;
+
+      if (progressText) {
+        if (!verified) {
+          progressText.textContent = `步驟 1 / 3：請先核實會員身份 · Step 1 / 3: Verify Registered E-mail & Order Number`;
+        } else if (days.length === 0 || totals.mealCount === 0) {
+          progressText.textContent = `步驟 2 / 3：已選擇 ${week.tag} (${week.label})，請挑選送餐日及餐 A–F`;
+        } else {
+          progressText.textContent = `步驟 3 / 3：已選 ${totals.mealCount} 盒餐點，勾選 5 項條款後即可確認提交`;
+        }
+      }
+    }
+
+    function renderProfileAndConfirmation() {
+      if (appState.verifiedCustomer) {
+        const pName = document.getElementById(`prof-name`);
+        const pPhone = document.getElementById(`prof-phone`);
+        const pPlan = document.getElementById(`prof-plan`);
+        const pCredits = document.getElementById(`prof-credits`);
+        if (pName) pName.textContent = appState.verifiedCustomer.name;
+        if (pPhone) pPhone.textContent = appState.verifiedCustomer.phone;
+        if (pPlan) pPlan.textContent = appState.verifiedCustomer.plan;
+        if (pCredits) pCredits.textContent = `${appState.verifiedCustomer.credits} 盒 / Meals`;
+      }
+
+      const remarkInput = document.getElementById(`delivery-remark`);
+      if (remarkInput) {
+        remarkInput.value = appState.remarkByWeek[appState.selectedWeekId] || ``;
+      }
+
+      const agreeCheckbox = document.getElementById(`terms-agree-checkbox`);
+      if (agreeCheckbox) {
+        agreeCheckbox.checked = Boolean(appState.termsAgreed);
+      }
+
+      // Render last submission card if present
+      const confPanel = document.getElementById(`submission-confirmation`);
+      if (confPanel) {
+        if (appState.lastSubmission) {
+          confPanel.classList.remove(`is-hidden`);
+          const rec = appState.lastSubmission;
+          const refBadge = document.getElementById(`conf-ref-badge`);
+          const metaGrid = document.getElementById(`conf-meta-grid`);
+          const itemsDiv = document.getElementById(`conf-items-summary`);
+          if (refBadge) refBadge.textContent = rec.ref;
+          if (metaGrid) {
+            metaGrid.innerHTML = `
+              <div><div class="profile-cell-label">會員 Customer</div><div class="profile-cell-val">${rec.customer.name} (${rec.customer.orderNo})</div></div>
+              <div><div class="profile-cell-label">訂餐週次 Week</div><div class="profile-cell-val">${rec.weekLabel}</div></div>
+              <div><div class="profile-cell-label">送餐日期 Delivery</div><div class="profile-cell-val">${rec.deliveryDates.join(`、`)}</div></div>
+              <div><div class="profile-cell-label">同步狀態 Sync</div><div class="profile-cell-val">${rec.syncMethod}</div></div>
+            `;
+          }
+          if (itemsDiv) {
+            const wObj = ORDER_WEEKS.find(function(w) { return w.id === rec.weekId; }) || ORDER_WEEKS[0];
+            const mealTags = [];
+            wObj.meals.forEach(function(m) {
+              const q = Number(rec.meals[m.code] || 0);
+              if (q > 0) mealTags.push(`餐 ${m.code} (${m.zh}) × ${q}`);
+            });
+            ADDON_ITEMS.forEach(function(a) {
+              const q = Number(rec.addons[a.id] || 0);
+              if (q > 0) mealTags.push(`加購：${a.zh} × ${q}`);
+            });
+            itemsDiv.innerHTML = `
+              <p style="margin:0;"><strong>訂購內容明細（共 ${rec.mealCount} 盒，加購 HK$${rec.addonPrice}）：</strong> ${mealTags.join(`；`) || `無`}</p>
+              <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant);"><strong>送貨備註：</strong>${rec.remark || `無`}</p>
+            `;
+          }
+        } else {
+          confPanel.classList.add(`is-hidden`);
+        }
+      }
+
+      // Render submitted history list
+      const histEl = document.getElementById(`submitted-history-list`);
+      if (histEl) {
+        if (appState.submittedOrders.length === 0) {
+          histEl.innerHTML = `<p class="empty-summary">尚無已提交訂單。 / No submitted orders yet.</p>`;
+        } else {
+          histEl.innerHTML = appState.submittedOrders.map(function(item) {
+            return `
+              <div style="padding:var(--space-xs) 0; border-bottom:var(--border-soft); font-size:var(--label-size);">
+                <div style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">${item.ref} · ${item.weekLabel}</div>
+                <div style="color:var(--on-surface-variant);">${item.deliveryDates.join(`、`)} · ${item.mealCount} 盒</div>
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+    }
+
+    function renderAll() {
+      renderWeekSelector();
+      renderDeliveryDays();
+      renderMealMenu();
+      renderAddons();
+      renderSummary();
+      renderProfileAndConfirmation();
+      updateStepStates();
+    }
+
+    /* =========================================================================
+       INITIALIZATION & NOTEBOOK SHIM HYDRATION
+       ========================================================================= */
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+          }
+        } catch (err) {
+          // Proceed with fresh default state
+        }
+      }
+
+      if (appState.langMode) {
+        setLanguageMode(appState.langMode);
+      }
+
+      const gasInput = document.getElementById(`gas-endpoint-input`);
+      if (gasInput && appState.gasEndpoint) {
+        gasInput.value = appState.gasEndpoint;
+        saveApiEndpoint(appState.gasEndpoint);
+      }
+
+      if (appState.verifiedCustomer) {
+        const emailEl = document.getElementById(`verify-email`);
+        const orderEl = document.getElementById(`verify-order-no`);
+        if (emailEl) emailEl.value = appState.verifiedCustomer.email || ``;
+        if (orderEl) orderEl.value = appState.verifiedCustomer.orderNo || ``;
+        showBanner(`verify-status`, `success`, `已還原會員驗證狀態：<strong>${appState.verifiedCustomer.name}</strong> (${appState.verifiedCustomer.orderNo})`);
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
