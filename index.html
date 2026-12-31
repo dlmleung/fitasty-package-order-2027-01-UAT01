@@ -1508,8 +1508,8 @@ function doPost(e) {
             <!-- 2.3 Delivery Days (Saturday to Friday auto-populated for selected week) -->
             <div style="margin-bottom: var(--space-lg);">
               <div class="field-label">
-                <span class="zh-only">2. 選擇該週送餐日（星期六至星期五 · 可單選或多選）</span>
-                <span class="field-label-en en-only">Select Delivery Day(s) — Sat to Fri</span>
+                <span class="zh-only">2. 選擇該週送餐日（星期六至星期五 · 每次限選一日）</span>
+                <span class="field-label-en en-only">Select Delivery Day (1 Day per Order) — Sat to Fri</span>
               </div>
               <p class="muted" style="font-size:var(--label-size); margin-top:var(--space-2xs);" id="day-rule-hint">
                 <span class="zh-only">系統根據所選星期自動列出星期六至星期五日期；距今日（12/30）不足 4 天之日期已自動鎖定。</span>
@@ -1675,10 +1675,6 @@ function doPost(e) {
           </div>
 
           <div class="btn-row" style="margin-top:0;">
-            <button type="button" class="btn btn-primary" onclick="downloadOrderReceipt()">
-              <span class="zh-only">下載訂單收據 (.txt)</span>
-              <span class="en-only">Download Receipt</span>
-            </button>
             <button type="button" class="btn btn-secondary" onclick="orderAnotherWeek()">
               <span class="zh-only">繼續訂購其他星期</span>
               <span class="en-only">Order Another Week</span>
@@ -2242,15 +2238,7 @@ function doPost(e) {
     function toggleDeliveryDay(dateStr) {
       if (!isDateOpenForDelivery(dateStr)) return;
       const weekId = appState.selectedWeekId;
-      const days = getWeekDays(weekId).slice();
-      const idx = days.indexOf(dateStr);
-      if (idx === -1) {
-        days.push(dateStr);
-      } else {
-        days.splice(idx, 1);
-      }
-      days.sort();
-      appState.selectedDaysByWeek[weekId] = days;
+      appState.selectedDaysByWeek[weekId] = [dateStr];
       hideBanner(`submit-error-banner`);
       persistState();
       renderAll();
@@ -2387,13 +2375,13 @@ function doPost(e) {
         syncMethod: appState.gasEndpoint ? `Google Apps Script (或本地記錄)` : `本地示範記錄`
       };
 
-      // Attempt POST to Google Apps Script if configured
+        // Attempt POST to Google Apps Script if configured
       if (appState.gasEndpoint) {
         try {
           const url = normalizeEndpointUrl(appState.gasEndpoint);
           const controller = new AbortController();
-          const timer = setTimeout(function() { controller.abort(); }, 5000);
-          await fetch(url, {
+          const timer = setTimeout(function() { controller.abort(); }, 10000);
+          const res = await fetch(url, {
             method: `POST`,
             headers: { 'Content-Type': `text/plain;charset=utf-8` },
             body: JSON.stringify({
@@ -2410,12 +2398,28 @@ function doPost(e) {
             signal: controller.signal
           });
           clearTimeout(timer);
+          const resData = await res.json();
+          if (!resData || !resData.ok) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = `<span class="zh-only">確認並提交訂餐</span><span class="en-only">Submit Order</span>`;
+            }
+            showBanner(`submit-error-banner`, `error`, (resData && resData.message) || `訂單提交失敗，請檢查剩餘餐數或稍後再試。`);
+            return;
+          }
+          if (typeof resData.remainingMeals === `number`) {
+            appState.verifiedCustomer.credits = resData.remainingMeals;
+          }
           record.syncMethod = `Google Sheet 已同步`;
         } catch (err) {
-          record.syncMethod = `本地已保存 (跨網域預覽模式)`;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<span class="zh-only">確認並提交訂餐</span><span class="en-only">Submit Order</span>`;
+          }
+          showBanner(`submit-error-banner`, `error`, `連線逾時或網路異常，訂單未送出，請稍後再試。`);
+          return;
         }
       }
-
       appState.lastSubmission = record;
       appState.submittedOrders.unshift(record);
       if (appState.submittedOrders.length > 8) {
