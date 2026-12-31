@@ -1980,6 +1980,13 @@ function doPost(e) {
       return ORDER_WEEKS.find(function(w) { return w.id === appState.selectedWeekId; }) || ORDER_WEEKS[1];
     }
 
+    function getWeekAddonList(week) {
+      const target = week || getActiveWeek();
+      return (target && Array.isArray(target.addons) && target.addons.length > 0)
+        ? target.addons
+        : ADDON_ITEMS;
+    }
+
     function getWeekMeals(weekId) {
       if (!appState.mealsByWeek[weekId]) {
         appState.mealsByWeek[weekId] = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
@@ -2012,7 +2019,8 @@ function doPost(e) {
       });
       let addonCount = 0;
       let addonPrice = 0;
-      ADDON_ITEMS.forEach(function(item) {
+      const weekObj = ORDER_WEEKS.find(function(w) { return w.id === weekId; }) || getActiveWeek();
+      getWeekAddonList(weekObj).forEach(function(item) {
         const q = Number(addons[item.id] || 0);
         addonCount += q;
         addonPrice += q * item.price;
@@ -2360,6 +2368,11 @@ function doPost(e) {
 
       const meals = getWeekMeals(week.id);
       const addons = getWeekAddons(week.id);
+   const readableAddons = {};
+   getWeekAddonList(week).forEach(function(a) {
+     const q = Number(addons[a.id] || 0);
+     if (q > 0) readableAddons[a.zh] = q;
+   });
       const remark = appState.remarkByWeek[week.id] || ``;
       const refCode = `FT-${week.tag.replace(` `, ``).toUpperCase()}-${String(Date.now()).slice(-4)}`;
 
@@ -2397,7 +2410,7 @@ function doPost(e) {
               weekLabel: record.weekLabel,
               deliveryDates: record.deliveryDates,
               meals: record.meals,
-              addons: record.addons,
+              addons: readableAddons,
               remark: record.remark
             }),
             signal: controller.signal
@@ -2584,12 +2597,12 @@ function doPost(e) {
               <h3 class="meal-name-zh">${m.zh}</h3>
               <p class="meal-name-en">${m.en}</p>
               <p class="meal-desc">${m.desc}</p>
-              <div class="macro-strip">
+              ${m.kcal ? `<div class="macro-strip">
                 <span class="macro-pill">${m.kcal} kcal</span>
                 <span class="macro-pill">P ${m.p}g</span>
                 <span class="macro-pill">C ${m.c}g</span>
                 <span class="macro-pill">F ${m.f}g</span>
-              </div>
+              </div>` : ``}
             </div>
             <div class="meal-footer">
               <span style="font-size:var(--label-size); font-weight:700; color:var(--on-surface-variant);">
@@ -2615,20 +2628,23 @@ function doPost(e) {
       const week = getActiveWeek();
       const addonsQty = getWeekAddons(week.id);
 
-      container.innerHTML = ADDON_ITEMS.map(function(item) {
+      container.innerHTML = getWeekAddonList(week).map(function(item) {
         const qty = Number(addonsQty[item.id] || 0);
         const optionsHtml = [0, 1, 2, 3, 4, 5, 6].map(function(n) {
           return `<option value="${n}" ${n === qty ? `selected` : ``}>${n}</option>`;
         }).join(``);
+        const enSpan = item.en
+          ? `<span class="en-only" style="font-size:0.85em; font-weight:600; color:var(--on-surface-variant);"> · ${item.en}</span>`
+          : ``;
 
         return `
           <div class="addon-row">
             <div class="addon-info">
               <span class="addon-title">
                 <span class="zh-only">${item.zh}</span>
-                <span class="en-only" style="font-size:0.85em; font-weight:600; color:var(--on-surface-variant);"> · ${item.en}</span>
+                ${enSpan}
               </span>
-              <span class="addon-price">加購優惠價 +HK$${item.price} / 份</span>
+              <span class="addon-price">${item.price > 0 ? `加購優惠價 +HK\$\${item.price} / 包` : `加購項目 Add-on`}</span>
             </div>
             <div class="qty-control">
               <button type="button" class="qty-btn" aria-label="減少 ${item.zh} 數量" ${qty <= 0 ? `disabled` : ``} onclick="stepAddonQty('${item.id}', -1)">−</button>
@@ -2675,7 +2691,7 @@ function doPost(e) {
             lines.push(`<div class="summary-line"><span>餐 ${m.code} · ${m.zh}</span><span class="summary-line-qty">× ${q}</span></div>`);
           }
         });
-        ADDON_ITEMS.forEach(function(a) {
+     getWeekAddonList(week).forEach(function(a) {
           const q = Number(addonsQty[a.id] || 0);
           if (q > 0) {
             lines.push(`<div class="summary-line"><span>加購 · ${a.zh}</span><span class="summary-line-qty">× ${q} (HK$${q * a.price})</span></div>`);
@@ -2799,7 +2815,7 @@ function doPost(e) {
               const q = Number(rec.meals[m.code] || 0);
               if (q > 0) mealTags.push(`餐 ${m.code} (${m.zh}) × ${q}`);
             });
-            ADDON_ITEMS.forEach(function(a) {
+         getWeekAddonList(wObj).forEach(function(a) {
               const q = Number(rec.addons[a.id] || 0);
               if (q > 0) mealTags.push(`加購：${a.zh} × ${q}`);
             });
@@ -2848,6 +2864,94 @@ function doPost(e) {
     /* =========================================================================
        INITIALIZATION & NOTEBOOK SHIM HYDRATION
        ========================================================================= */
+    function buildDaysFromWeekLabel(weekLabel) {
+      const m = String(weekLabel || ``).match(/(\d{1,2})\s+([A-Za-z]{3})/);
+      const months = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+      if (!m || months[m[2]] === undefined) return [];
+      const dayNum = parseInt(m[1], 10);
+      const monIdx = months[m[2]];
+      const now = new Date();
+      let year = now.getFullYear();
+      if (now.getMonth() >= 9 && monIdx <= 5) year += 1;
+      const zhDays = [`星期日`, `星期一`, `星期二`, `星期三`, `星期四`, `星期五`, `星期六`];
+      const enDays = [`Sun`, `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat`];
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(year, monIdx, dayNum + i);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, `0`);
+        const dd = String(d.getDate()).padStart(2, `0`);
+        days.push({
+          date: `${yyyy}-${mm}-${dd}`,
+          short: `${mm}/${dd}`,
+          zhDay: zhDays[d.getDay()],
+          enDay: enDays[d.getDay()]
+        });
+      }
+      return days;
+    }
+
+    async function loadMenusFromSheet() {
+      if (!appState.gasEndpoint) return;
+      try {
+        const url = normalizeEndpointUrl(appState.gasEndpoint) + `?action=getMenu`;
+        const res = await fetch(url, { method: `GET` });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.menus) || data.menus.length === 0) return;
+
+        const sheetWeeks = data.menus.map(function(item, idx) {
+          const days = buildDaysFromWeekLabel(item.weekLabel);
+          const codes = [`A`, `B`, `C`, `D`, `E`, `F`];
+          const meals = codes.map(function(code) {
+            const rawText = String((item.meals && item.meals[code]) || ``).trim();
+            const cleanText = rawText.replace(new RegExp(`^${code}\\.\\s*`, `i`), ``);
+            const parts = cleanText.split(/\r?\n/);
+            return {
+              code: code,
+              zh: (parts[0] || ``).trim() || `餐 ${code}`,
+              en: (parts.slice(1).join(` `) || ``).trim(),
+              desc: ``,
+              tag: ``,
+              kcal: 0, p: 0, c: 0, f: 0
+            };
+          });
+
+          const addons = Array.isArray(item.addOns)
+            ? item.addOns.map(function(rawAddon, aIdx) {
+                const priceMatch = String(rawAddon).match(/(?:HK\$|\+\$|\$)\s*(\d+)/i);
+                const price = priceMatch ? Number(priceMatch[1]) : 0;
+                const nameClean = String(rawAddon).trim();
+                const nameParts = nameClean.split(/\s+\/\s+/);
+                return {
+                  id: `addon-${aIdx}`,
+                  zh: nameParts[0] || nameClean,
+                  en: nameParts.slice(1).join(` / `) || ``,
+                  price: price
+                };
+              })
+            : [];
+
+          return {
+            id: `w${idx + 1}`,
+            tag: `Week ${idx + 1}`,
+            label: item.weekLabel,
+            zhLabel: item.weekLabel,
+            startDate: days.length > 0 ? days[0].date : ``,
+            days: days,
+            meals: meals,
+            addons: addons
+          };
+        });
+
+        ORDER_WEEKS.splice(0, ORDER_WEEKS.length, ...sheetWeeks);
+        if (!ORDER_WEEKS.some(function(w) { return w.id === appState.selectedWeekId; })) {
+          appState.selectedWeekId = ORDER_WEEKS[0].id;
+        }
+      } catch (err) {
+        console.error(`loadMenusFromSheet error:`, err);
+      }
+    }
     async function initApp() {
       if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
         try {
@@ -2869,6 +2973,7 @@ function doPost(e) {
         gasInput.value = appState.gasEndpoint;
         saveApiEndpoint(appState.gasEndpoint);
       }
+      await loadMenusFromSheet();
 
       if (appState.verifiedCustomer) {
         const emailEl = document.getElementById(`verify-email`);
