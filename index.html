@@ -2173,6 +2173,9 @@ function doPost(e) {
                 plan: data.plan || `Fitasty 訂餐計劃`,
                 credits: Number(data.credits || 12)
               };
+              if (Array.isArray(data.orders)) {
+                appState.submittedOrders = data.orders;
+              }
               syncSource = `Google Sheet API`;
             }
           }
@@ -2370,6 +2373,8 @@ function doPost(e) {
         meals: Object.assign({}, meals),
         addons: Object.assign({}, addons),
         mealCount: totals.mealCount,
+        mealSummary: Object.keys(meals).filter(function(k) { return Number(meals[k]) > 0; }).map(function(k) { return `${k}×${meals[k]}`; }).join(`、`),
+        addonsText: Object.keys(addons).filter(function(k) { return Number(addons[k]) > 0; }).map(function(k) { return `${k}: ${addons[k]}`; }).join(`, `),
         addonPrice: totals.addonPrice,
         remark: remark,
         syncMethod: appState.gasEndpoint ? `Google Apps Script (或本地記錄)` : `本地示範記錄`
@@ -2812,13 +2817,15 @@ function doPost(e) {
       const histEl = document.getElementById(`submitted-history-list`);
       if (histEl) {
         if (appState.submittedOrders.length === 0) {
-          histEl.innerHTML = `<p class="empty-summary">尚無已提交訂單。 / No submitted orders yet.</p>`;
-        } else {
           histEl.innerHTML = appState.submittedOrders.map(function(item) {
+            const detailLine = item.mealSummary
+              ? `<div style="color:var(--on-surface-variant); margin-top:2px;">餐款：${item.mealSummary}${item.addonsText ? ` · 加購：${item.addonsText}` : ``}</div>`
+              : ``;
             return `
               <div style="padding:var(--space-xs) 0; border-bottom:var(--border-soft); font-size:var(--label-size);">
                 <div style="font-family:var(--font-mono); font-weight:700; color:var(--primary);">${item.ref} · ${item.weekLabel}</div>
-                <div style="color:var(--on-surface-variant);">${item.deliveryDates.join(`、`)} · ${item.mealCount} 盒</div>
+                <div style="color:var(--on-surface-variant);">${(item.deliveryDates || []).join(`、`)} · 共 ${item.mealCount} 盒</div>
+                ${detailLine}
               </div>
             `;
           }).join(``);
